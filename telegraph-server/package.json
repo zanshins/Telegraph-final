@@ -1,0 +1,15 @@
+{
+  "name": "telegraph",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "telegram": "^2.25.9",
+    "cors": "^2.8.5",
+    "input": "^1.0.1"
+  },
+  "engines": { "node": ">=18" }
+}
