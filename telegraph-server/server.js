@@ -13,97 +13,182 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const API_ID   = parseInt(process.env.API_ID   || '2040');
 const API_HASH = process.env.API_HASH           || 'b18441a1ff607e10a989891a5462e627';
-
 const sessions = new Map();
 
 /* ══════════════════════════════════════════
-   SQLite SESSION FILE READER
-   فایل .session از Telethon یا Pyrogram
-   یه SQLite database هست با جدول sessions
+   PURE JS SQLite PARSER (بدون هیچ dependency)
+   فقط جدول sessions رو میخونه
 ══════════════════════════════════════════ */
-function readSQLiteSession(fileBuffer) {
-  // بررسی magic bytes — SQLite همیشه با "SQLite format 3" شروع میکنه
-  const magic = fileBuffer.slice(0, 16).toString('ascii');
-  if (!magic.startsWith('SQLite format 3')) {
-    throw new Error('Not a SQLite file');
+function parseSQLiteSession(buf) {
+  // Magic check
+  if (buf.toString('ascii', 0, 16) !== 'SQLite format 3\0') {
+    throw new Error('Not a valid SQLite file');
   }
 
-  try {
-    // better-sqlite3 رو لود کن
-    const Database = require('better-sqlite3');
+  const pageSize = buf.readUInt16BE(16);
+  if (pageSize < 512) throw new Error('Invalid SQLite page size');
 
-    // فایل رو روی دیسک موقت بنویس
-    const tmpPath = path.join(os.tmpdir(), `tg_session_${Date.now()}.session`);
-    fs.writeFileSync(tmpPath, fileBuffer);
+  // page 1 = root page (offset 0)
+  // B-tree header starts at offset 100 on page 1
+  function readPage(pageNum) {
+    const offset = (pageNum - 1) * pageSize;
+    if (offset + pageSize > buf.length) throw new Error('Page out of range');
+    return buf.slice(offset, offset + pageSize);
+  }
 
-    try {
-      const db = new Database(tmpPath, { readonly: true });
+  // Read varint
+  function readVarint(data, pos) {
+    let result = 0, shift = 0, byte;
+    do {
+      byte = data[pos++];
+      result |= (byte & 0x7f) << shift;
+      shift += 7;
+    } while (byte & 0x80 && shift < 64);
+    return { value: result, pos };
+  }
 
-      // تشخیص نوع — Telethon یا Pyrogram
-      const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r => r.name);
+  // Parse a leaf table page and extract all rows
+  function parseLeafPage(page) {
+    const rows = [];
+    const headerOffset = page === buf.slice(0, pageSize) ? 100 : 0;
+    const pageType = page[headerOffset];
+    if (pageType !== 0x0d) return rows; // only leaf table pages
 
-      let sessionString = null;
+    const cellCount = page.readUInt16BE(headerOffset + 3);
+    const cellContentOffset = page.readUInt16BE(headerOffset + 5) || 65536;
 
-      if (tables.includes('sessions')) {
-        // Telethon: جدول sessions شامل dc_id, server_address, port, auth_key
-        try {
-          const row = db.prepare('SELECT dc_id, server_address, port, auth_key FROM sessions LIMIT 1').get();
-          if (row) {
-            sessionString = buildTelethonString(row.dc_id, row.server_address, row.port, Buffer.from(row.auth_key));
-          }
-        } catch (_) {}
+    for (let i = 0; i < cellCount; i++) {
+      try {
+        const cellPtrOffset = headerOffset + 8 + (i * 2);
+        if (cellPtrOffset + 2 > page.length) break;
+        const cellPtr = page.readUInt16BE(cellPtrOffset);
+        if (cellPtr === 0 || cellPtr >= page.length) continue;
 
-        // Pyrogram: جدول sessions شامل dc_id, api_id, test_mode, auth_key, user_id, is_bot
-        if (!sessionString) {
-          try {
-            const row = db.prepare('SELECT dc_id, api_id, test_mode, auth_key, user_id, is_bot FROM sessions LIMIT 1').get();
-            if (row && row.user_id) {
-              sessionString = buildPyrogramString(row.dc_id, row.api_id, row.test_mode, Buffer.from(row.auth_key), row.user_id, row.is_bot);
-            }
-          } catch (_) {}
+        let pos = cellPtr;
+        const payloadSize = readVarint(page, pos);
+        pos = payloadSize.pos;
+        const rowid = readVarint(page, pos);
+        pos = rowid.pos;
+
+        // Parse record header
+        const headerLenV = readVarint(page, pos);
+        const headerLen = headerLenV.value;
+        const headerEnd = pos + headerLen;
+        pos = headerLenV.pos;
+
+        const colTypes = [];
+        while (pos < headerEnd) {
+          const t = readVarint(page, pos);
+          colTypes.push(t.value);
+          pos = t.pos;
         }
-      }
 
-      db.close();
-      fs.unlinkSync(tmpPath);
-
-      if (!sessionString) throw new Error('Could not extract session from SQLite');
-      return { sessionString, source: 'sqlite' };
-
-    } catch (e) {
-      try { fs.unlinkSync(tmpPath); } catch (_) {}
-      throw e;
+        // Parse column values
+        const cols = [];
+        for (const type of colTypes) {
+          if (pos >= page.length) break;
+          if (type === 0) { cols.push(null); }
+          else if (type === 1) { cols.push(page.readInt8(pos)); pos += 1; }
+          else if (type === 2) { cols.push(page.readInt16BE(pos)); pos += 2; }
+          else if (type === 3) { cols.push(page.readIntBE(pos, 3)); pos += 3; }
+          else if (type === 4) { cols.push(page.readInt32BE(pos)); pos += 4; }
+          else if (type === 5) { cols.push(page.readIntBE(pos, 6)); pos += 6; }
+          else if (type === 6) { cols.push(Number(buf.readBigInt64BE(pos))); pos += 8; }
+          else if (type === 7) { cols.push(page.readDoubleBE(pos)); pos += 8; }
+          else if (type === 8) { cols.push(0); }
+          else if (type === 9) { cols.push(1); }
+          else if (type >= 12 && type % 2 === 0) {
+            const len = (type - 12) / 2;
+            cols.push(page.slice(pos, pos + len)); pos += len;
+          } else if (type >= 13 && type % 2 === 1) {
+            const len = (type - 13) / 2;
+            cols.push(page.slice(pos, pos + len).toString('utf8')); pos += len;
+          } else { cols.push(null); }
+        }
+        rows.push(cols);
+      } catch (_) {}
     }
-
-  } catch (e) {
-    if (e.message.includes("Cannot find module 'better-sqlite3')")) {
-      throw new Error('SQLite support not installed. Run: npm install better-sqlite3');
-    }
-    throw e;
+    return rows;
   }
+
+  // Find sessions table root page via sqlite_master (page 1)
+  const page1 = readPage(1);
+  const masterRows = parseLeafPage(page1);
+
+  let sessionsRootPage = null;
+  for (const row of masterRows) {
+    // sqlite_master: type, name, tbl_name, rootpage, sql
+    if (row[1] === 'sessions' || row[2] === 'sessions') {
+      sessionsRootPage = row[3];
+      break;
+    }
+  }
+
+  if (!sessionsRootPage) {
+    // Try page 2 directly (common for simple DBs)
+    sessionsRootPage = 2;
+  }
+
+  const sessPage = readPage(sessionsRootPage);
+  const sessRows = parseLeafPage(sessPage);
+
+  if (!sessRows.length) throw new Error('No rows found in sessions table');
+
+  // Try to identify Telethon vs Pyrogram by column count/types
+  const row = sessRows[0];
+
+  // Telethon sessions: dc_id(int), server_address(text), port(int), auth_key(blob), takeout_id
+  // Pyrogram sessions: dc_id(int), api_id(int), test_mode(int), auth_key(blob), user_id(int), is_bot(int)
+
+  for (const r of sessRows) {
+    for (let i = 0; i < r.length; i++) {
+      if (Buffer.isBuffer(r[i]) && r[i].length === 256) {
+        const authKey = r[i];
+        // find dc_id (first integer)
+        const dcId = typeof r[0] === 'number' ? r[0] : 2;
+
+        // Check if it looks like Pyrogram (has api_id as second int)
+        if (typeof r[1] === 'number' && r[1] > 1000 && typeof r[4] === 'number' && r[4] > 0) {
+          // Pyrogram format
+          return buildPyrogramString(dcId, r[1], r[2] ? 1 : 0, authKey, r[4], r[5] ? 1 : 0);
+        }
+
+        // Telethon format — find server_address
+        let serverAddr = '149.154.167.51';
+        for (const col of r) {
+          if (typeof col === 'string' && col.match(/^\d+\.\d+\.\d+\.\d+$/)) {
+            serverAddr = col; break;
+          }
+        }
+        let port = 443;
+        for (const col of r) {
+          if (typeof col === 'number' && col > 400 && col < 65536 && col !== dcId) {
+            port = col; break;
+          }
+        }
+        return buildTelethonString(dcId, serverAddr, port, authKey);
+      }
+    }
+  }
+
+  throw new Error('Could not find auth_key in sessions table');
 }
 
-// Telethon string builder: "1" + base64url(dc[1] + ip_bytes[4] + port[2 BE] + authkey[256])
 function buildTelethonString(dcId, serverAddr, port, authKey) {
-  const ipBuf = Buffer.alloc(4);
-  const parts  = serverAddr.split('.');
-  for (let i = 0; i < 4; i++) ipBuf[i] = parseInt(parts[i]);
-
-  const portBuf = Buffer.alloc(2);
-  portBuf.writeUInt16BE(port);
-
+  const ipBuf   = Buffer.alloc(4);
+  serverAddr.split('.').forEach((p, i) => { ipBuf[i] = parseInt(p); });
+  const portBuf = Buffer.alloc(2); portBuf.writeUInt16BE(port);
   const payload = Buffer.concat([Buffer.from([dcId]), ipBuf, portBuf, authKey.slice(0, 256)]);
   return '1' + payload.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
-// Pyrogram string builder: base64url(dc[1] + api_id[4 BE] + test[1] + authkey[256] + user_id[8 BE] + is_bot[1])
 function buildPyrogramString(dcId, apiId, testMode, authKey, userId, isBot) {
   const buf = Buffer.alloc(271);
   buf[0] = dcId;
   buf.writeUInt32BE(apiId || API_ID, 1);
   buf[5] = testMode ? 1 : 0;
   authKey.copy(buf, 6, 0, 256);
-  buf.writeBigUInt64BE(BigInt(userId || 0), 262);
+  try { buf.writeBigUInt64BE(BigInt(userId || 0), 262); } catch (_) {}
   buf[270] = isBot ? 1 : 0;
   return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
@@ -111,57 +196,42 @@ function buildPyrogramString(dcId, apiId, testMode, authKey, userId, isBot) {
 /* ══════════════════════════════════════════
    SESSION TYPE DETECTOR
 ══════════════════════════════════════════ */
-function detectSessionType(s) {
+function detectType(s) {
   s = s.trim();
   if (s.startsWith('1BvE')) return 'mtcute';
   if (s.startsWith('1')) {
-    const payload = s.slice(1);
-    if (payload.includes('+') || payload.includes('/')) return 'gramjs';
-    return 'telethon';
+    const p = s.slice(1);
+    return (p.includes('+') || p.includes('/')) ? 'gramjs' : 'telethon';
   }
   try {
-    const b64  = s.replace(/-/g, '+').replace(/_/g, '/');
-    const len  = Buffer.from(b64, 'base64').length;
+    const len = Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64').length;
     if (len === 271) return 'pyrogram';
   } catch (_) {}
   return 'unknown';
 }
 
 /* ══════════════════════════════════════════
-   SESSION CONVERTER → GramJS format
+   SESSION CONVERTER → GramJS
 ══════════════════════════════════════════ */
-function convertToGramJS(raw) {
-  const s    = raw.trim();
-  const type = detectSessionType(s);
-
+function toGramJS(raw) {
+  const s = raw.trim(), type = detectType(s);
   if (type === 'gramjs') return { session: s, type };
 
   if (type === 'telethon') {
     try {
-      const payload = s.slice(1);
-      const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-      const buf = Buffer.from(b64, 'base64');
-
-      const dc = buf[0];
+      const buf = Buffer.from(s.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+      const dc  = buf[0];
       let ipBytes, port, authKey;
-
-      if (buf.length === 1 + 4 + 2 + 256) {          // IPv4
-        ipBytes = buf.slice(1, 5); port = buf.readUInt16BE(5); authKey = buf.slice(7);
-      } else if (buf.length === 1 + 16 + 2 + 256) {   // IPv6
-        ipBytes = buf.slice(1, 17); port = buf.readUInt16BE(17); authKey = buf.slice(19);
-      } else if (buf.length >= 267) {                   // legacy (با api_id)
-        ipBytes = buf.slice(1, 5); port = buf.readUInt16BE(5); authKey = buf.slice(11);
-      } else {
-        throw new Error(`Unexpected Telethon length: ${buf.length}`);
-      }
-
-      const ipStr   = Array.from(ipBytes).join('.');
-      const addrBuf = Buffer.from(ipStr, 'ascii');
-      const addrLen = Buffer.alloc(2); addrLen.writeUInt16BE(addrBuf.length);
-      const portBuf = Buffer.alloc(2); portBuf.writeUInt16BE(port);
-
-      const gramBuf = Buffer.concat([Buffer.from([dc]), addrLen, addrBuf, portBuf, authKey.slice(0, 256)]);
-      return { session: '1' + gramBuf.toString('base64'), type: 'telethon→gramjs' };
+      if (buf.length === 263) { ipBytes=buf.slice(1,5); port=buf.readUInt16BE(5); authKey=buf.slice(7); }
+      else if (buf.length === 275) { ipBytes=buf.slice(1,17); port=buf.readUInt16BE(17); authKey=buf.slice(19); }
+      else if (buf.length >= 267) { ipBytes=buf.slice(1,5); port=buf.readUInt16BE(5); authKey=buf.slice(11); }
+      else throw new Error(`Bad length ${buf.length}`);
+      const ip      = Array.from(ipBytes).join('.');
+      const addrBuf = Buffer.from(ip);
+      const aLen    = Buffer.alloc(2); aLen.writeUInt16BE(addrBuf.length);
+      const pBuf    = Buffer.alloc(2); pBuf.writeUInt16BE(port);
+      const out     = Buffer.concat([Buffer.from([dc]), aLen, addrBuf, pBuf, authKey.slice(0,256)]);
+      return { session: '1' + out.toString('base64'), type: 'telethon→gramjs' };
     } catch (e) {
       console.log('Telethon convert warn:', e.message);
       return { session: s, type: 'telethon-raw' };
@@ -170,17 +240,16 @@ function convertToGramJS(raw) {
 
   if (type === 'pyrogram') {
     try {
-      const b64     = s.replace(/-/g, '+').replace(/_/g, '/');
-      const buf     = Buffer.from(b64, 'base64');
-      const dc      = buf[0];
+      const buf   = Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+      const dc    = buf[0];
       const authKey = buf.slice(6, 262);
-      const DC_IPS  = { 1:'149.154.175.53', 2:'149.154.167.51', 3:'149.154.175.100', 4:'149.154.167.91', 5:'91.108.56.130' };
-      const ip      = DC_IPS[dc] || DC_IPS[2];
-      const addrBuf = Buffer.from(ip, 'ascii');
-      const addrLen = Buffer.alloc(2); addrLen.writeUInt16BE(addrBuf.length);
-      const portBuf = Buffer.alloc(2); portBuf.writeUInt16BE(443);
-      const gramBuf = Buffer.concat([Buffer.from([dc]), addrLen, addrBuf, portBuf, authKey]);
-      return { session: '1' + gramBuf.toString('base64'), type: 'pyrogram→gramjs' };
+      const IPS   = {1:'149.154.175.53',2:'149.154.167.51',3:'149.154.175.100',4:'149.154.167.91',5:'91.108.56.130'};
+      const ip    = IPS[dc] || IPS[2];
+      const aBuf  = Buffer.from(ip);
+      const aLen  = Buffer.alloc(2); aLen.writeUInt16BE(aBuf.length);
+      const pBuf  = Buffer.alloc(2); pBuf.writeUInt16BE(443);
+      const out   = Buffer.concat([Buffer.from([dc]), aLen, aBuf, pBuf, authKey]);
+      return { session: '1' + out.toString('base64'), type: 'pyrogram→gramjs' };
     } catch (e) {
       console.log('Pyrogram convert warn:', e.message);
       return { session: s, type: 'pyrogram-raw' };
@@ -193,16 +262,16 @@ function convertToGramJS(raw) {
 /* ══════════════════════════════════════════
    CLIENT MANAGER
 ══════════════════════════════════════════ */
-async function getClient(rawSession) {
-  const key = rawSession.trim();
+async function getClient(raw) {
+  const key = raw.trim();
   if (sessions.has(key)) {
     const c = sessions.get(key);
     if (c.connected) return c;
     try { await c.connect(); return c; } catch (_) {}
   }
-  const { session: converted, type } = convertToGramJS(key);
+  const { session, type } = toGramJS(key);
   console.log(`Session type: ${type}`);
-  const client = new TelegramClient(new StringSession(converted), API_ID, API_HASH, {
+  const client = new TelegramClient(new StringSession(session), API_ID, API_HASH, {
     connectionRetries: 5, retryDelay: 1000, autoReconnect: true, useWSS: false,
   });
   await client.connect();
@@ -211,32 +280,28 @@ async function getClient(rawSession) {
 }
 
 /* ══════════════════════════════════════════
-   API — FILE UPLOAD (SQLite .session)
+   API — READ SESSION FILE (SQLite or text)
 ══════════════════════════════════════════ */
-// آپلود فایل .session به عنوان base64
-app.post('/api/read-session-file', async (req, res) => {
+app.post('/api/read-session-file', (req, res) => {
   const { fileBase64 } = req.body;
   if (!fileBase64) return res.status(400).json({ error: 'No file data' });
 
   try {
-    const buf = Buffer.from(fileBase64, 'base64');
+    const buf   = Buffer.from(fileBase64, 'base64');
+    const magic = buf.toString('ascii', 0, 16);
 
-    // چک کن آیا SQLite هست
-    const magic = buf.slice(0, 16).toString('ascii');
-    if (magic.startsWith('SQLite format 3')) {
-      // SQLite .session file
-      const { sessionString } = readSQLiteSession(buf);
-      const type = detectSessionType(sessionString);
-      return res.json({ sessionString, type, source: 'sqlite-file' });
+    if (magic === 'SQLite format 3\0') {
+      // SQLite .session file — parse with our pure-JS parser
+      const sessStr = parseSQLiteSession(buf);
+      const type    = detectType(sessStr);
+      return res.json({ sessionString: sessStr, type, source: 'sqlite' });
     }
 
-    // اگه text بود (یعنی session string داخل فایل txt)
+    // Plain text file (.txt / .env)
     const text = buf.toString('utf8').trim();
-    // از env format هم استخراج کن
-    const m = text.match(/(?:SESSION|STRING|SESSION_STRING)[^\n=]*=\s*["']?([A-Za-z0-9+\/=_\-]{20,})["']?/i);
-    const sessionString = m ? m[1] : text.replace(/\s+/g, '');
-    const type = detectSessionType(sessionString);
-    return res.json({ sessionString, type, source: 'text-file' });
+    const m    = text.match(/(?:SESSION|STRING|SESSION_STRING)[^\n=]*=\s*["']?([A-Za-z0-9+\/=_\-]{20,})["']?/i);
+    const sess = m ? m[1] : text.replace(/\s+/g, '');
+    return res.json({ sessionString: sess, type: detectType(sess), source: 'text' });
 
   } catch (e) {
     res.status(400).json({ error: e.message });
@@ -244,89 +309,70 @@ app.post('/api/read-session-file', async (req, res) => {
 });
 
 /* ══════════════════════════════════════════
-   API — LOGIN
+   API — LOGIN / ME / DIALOGS / MESSAGES / SEND / LOGOUT
 ══════════════════════════════════════════ */
 app.post('/api/login', async (req, res) => {
   const { sessionString } = req.body;
-  if (!sessionString?.trim()) return res.status(400).json({ error: 'Session string is required' });
-
-  const raw  = sessionString.trim();
-  const type = detectSessionType(raw);
-  console.log(`Login — type: ${type}, length: ${raw.length}`);
-
+  if (!sessionString?.trim()) return res.status(400).json({ error: 'Session string required' });
+  const raw = sessionString.trim(), type = detectType(raw);
+  console.log(`Login — type:${type} len:${raw.length}`);
   try {
     const client = await getClient(raw);
     const me     = await client.getMe();
-    res.json({
-      success: true, sessionType: type,
-      user: { id: me.id?.toString()||'', firstName: me.firstName||'', lastName: me.lastName||'', username: me.username||'', phone: me.phone||'' },
-    });
+    res.json({ success:true, sessionType:type, user:{ id:me.id?.toString()||'', firstName:me.firstName||'', lastName:me.lastName||'', username:me.username||'', phone:me.phone||'' } });
   } catch (err) {
     console.error('Login error:', err.message);
     sessions.delete(raw);
-    res.status(401).json({
-      error: `${err.message}`,
-      sessionType: type,
-      hint: type === 'unknown'
-        ? 'فرمت session شناخته نشد. باید از Pyrogram، Telethon یا GramJS باشه.'
-        : `فرمت ${type} تشخیص داده شد ولی اتصال ناموفق بود. شاید session منقضی شده.`,
-    });
+    res.status(401).json({ error: err.message, sessionType:type,
+      hint: type==='unknown'
+        ? 'فرمت session شناخته نشد.'
+        : `فرمت ${type} بود ولی اتصال ناموفق بود — شاید session منقضی شده.` });
   }
 });
 
-app.post('/api/me', async (req, res) => {
-  try {
-    const client = await getClient(req.body.sessionString);
-    const me = await client.getMe();
-    res.json({ user: { id: me.id?.toString(), firstName: me.firstName, lastName: me.lastName, username: me.username, phone: me.phone } });
-  } catch (err) { res.status(401).json({ error: err.message }); }
+app.post('/api/me', async (req,res)=>{
+  try{ const c=await getClient(req.body.sessionString); const m=await c.getMe();
+    res.json({user:{id:m.id?.toString(),firstName:m.firstName,lastName:m.lastName,username:m.username,phone:m.phone}});
+  }catch(e){res.status(401).json({error:e.message});}
 });
 
-app.post('/api/dialogs', async (req, res) => {
-  try {
-    const client  = await getClient(req.body.sessionString);
-    const dialogs = await client.getDialogs({ limit: req.body.limit || 50 });
-    res.json({ dialogs: dialogs.map(d => ({
-      id: d.id?.toString(), name: d.title || d.name || 'Unknown',
-      type: d.isChannel ? 'channel' : d.isGroup ? 'group' : d.entity?.bot ? 'bot' : 'user',
-      unreadCount: d.unreadCount || 0, message: d.message?.message?.slice(0,100) || '',
-      date: d.message?.date || 0, pinned: d.pinned || false,
-    })) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+app.post('/api/dialogs', async (req,res)=>{
+  try{ const c=await getClient(req.body.sessionString);
+    const d=await c.getDialogs({limit:req.body.limit||50});
+    res.json({dialogs:d.map(x=>({id:x.id?.toString(),name:x.title||x.name||'Unknown',
+      type:x.isChannel?'channel':x.isGroup?'group':x.entity?.bot?'bot':'user',
+      unreadCount:x.unreadCount||0,message:x.message?.message?.slice(0,100)||'',
+      date:x.message?.date||0,pinned:x.pinned||false}))});
+  }catch(e){res.status(500).json({error:e.message});}
 });
 
-app.post('/api/messages', async (req, res) => {
-  try {
-    const client = await getClient(req.body.sessionString);
-    const msgs   = await client.getMessages(req.body.chatId, { limit: req.body.limit||50, offsetId: req.body.offsetId||0 });
-    res.json({ messages: msgs.map(m => ({
-      id: m.id, text: m.message||'', date: m.date, out: m.out||false,
-      senderName: m.sender?.firstName || m.sender?.title || m.sender?.username || '',
-      replyToMsgId: m.replyTo?.replyToMsgId || null,
-    })).reverse() });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+app.post('/api/messages', async (req,res)=>{
+  try{ const c=await getClient(req.body.sessionString);
+    const m=await c.getMessages(req.body.chatId,{limit:req.body.limit||50,offsetId:req.body.offsetId||0});
+    res.json({messages:m.map(x=>({id:x.id,text:x.message||'',date:x.date,out:x.out||false,
+      senderName:x.sender?.firstName||x.sender?.title||x.sender?.username||'',
+      replyToMsgId:x.replyTo?.replyToMsgId||null})).reverse()});
+  }catch(e){res.status(500).json({error:e.message});}
 });
 
-app.post('/api/send', async (req, res) => {
-  const { sessionString, chatId, text, replyToId } = req.body;
-  if (!text?.trim()) return res.status(400).json({ error: 'Empty message' });
-  try {
-    const client = await getClient(sessionString);
-    const msg    = await client.sendMessage(chatId, { message: text.trim(), replyTo: replyToId||undefined });
-    res.json({ success: true, message: { id: msg.id, text: msg.message, date: msg.date, out: true } });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+app.post('/api/send', async (req,res)=>{
+  const {sessionString,chatId,text,replyToId}=req.body;
+  if(!text?.trim()) return res.status(400).json({error:'Empty message'});
+  try{ const c=await getClient(sessionString);
+    const m=await c.sendMessage(chatId,{message:text.trim(),replyTo:replyToId||undefined});
+    res.json({success:true,message:{id:m.id,text:m.message,date:m.date,out:true}});
+  }catch(e){res.status(500).json({error:e.message});}
 });
 
-app.post('/api/logout', async (req, res) => {
-  try {
-    const key = req.body.sessionString?.trim();
-    if (key && sessions.has(key)) { await sessions.get(key).disconnect(); sessions.delete(key); }
-  } catch (_) {}
-  res.json({ success: true });
+app.post('/api/logout', async (req,res)=>{
+  try{ const k=req.body.sessionString?.trim();
+    if(k&&sessions.has(k)){await sessions.get(k).disconnect();sessions.delete(k);}
+  }catch(_){}
+  res.json({success:true});
 });
 
-app.get('/health', (_, res) => res.json({ status: 'ok', sessions: sessions.size }));
-app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/health',(_,res)=>res.json({status:'ok',sessions:sessions.size}));
+app.get('*',(_, res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Telegraph on port ${PORT}`));
+const PORT=process.env.PORT||3000;
+app.listen(PORT,'0.0.0.0',()=>console.log(`Telegraph on port ${PORT}`));
