@@ -1,21 +1,45 @@
-# Zgram
+# ⚡ Zgram — Real Telegram Client
 
-کلاینت تلگرام با ورود از طریق Session String.
+A full-featured Telegram web client with session string login.
 
-## اجرا
+**Channel:** t.me/zanshin_channel
 
+## Deploy on Railway (Free)
+
+1. Upload all files to a new GitHub repo
+2. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub
+3. Select your repo → Deploy
+4. Open the generated URL and login with your session string
+
+## Session String
+
+Get one with Pyrogram:
 ```bash
-npm install
-node server.js
-# http://localhost:3000
+pip install pyrogram tgcrypto
+python3 -c "
+from pyrogram import Client
+app = Client('me', api_id=2040, api_hash='b18441a1ff607e10a989891a5462e627')
+with app:
+    print(app.export_session_string())
+"
 ```
 
-متغیرهای محیطی اختیاری (`.env`): `API_ID`, `API_HASH`, `PORT`.
+## Features
+- ✅ Real Telegram connection via GramJS
+- ✅ Full chat list with filters
+- ✅ Send/receive messages (real-time polling)
+- ✅ Pyrogram / Telethon / GramJS session support
+- ✅ SQLite .session file support
+- ✅ Dark mode + theme colors
+- ✅ Custom wallpapers
+- ✅ HTML backup export
+- ✅ Contacts list
+- ✅ Active sessions viewer
+- ✅ Premium features unlocked
+- ✅ Emoji panel, reply, forward
+- ✅ Mobile responsive
 
-## دیپلوی روی Railway
-
-ریپو را به Railway وصل کن؛ `Procfile` و `railway.json` از قبل تنظیم شده‌اند.
-
-## امنیت
-
-Session String دسترسی کامل به اکانت را می‌دهد — آن را با کسی به اشتراک نگذار.
+## Stack
+- Backend: Node.js + Express + GramJS
+- Frontend: Vanilla JS + CSS (no frameworks)
+- Deploy: Railway / Vercel
