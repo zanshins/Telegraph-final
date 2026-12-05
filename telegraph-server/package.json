@@ -1,7 +1,7 @@
 {
-  "name": "telegraph",
-  "version": "1.0.0",
-  "description": "Telegraph — Real Telegram Client",
+  "name": "zgram",
+  "version": "2.0.0",
+  "description": "Zgram — Telegram Client",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

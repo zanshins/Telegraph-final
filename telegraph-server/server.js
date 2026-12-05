@@ -2,7 +2,7 @@
 const express = require('express');
 const cors    = require('cors');
 const path    = require('path');
-const { TelegramClient } = require('telegram');
+const { TelegramClient, Api } = require('telegram');
 const { StringSession }  = require('telegram/sessions');
 const { parseSQLiteSessionFile, toTelethonString, toPyrogramString, DC_IPS } = require('./sqlite_parser');
 
@@ -108,7 +108,7 @@ async function getClient(rawSession) {
     try { await c.connect(); return c; } catch (_) {}
   }
   const { session, type } = convertToGramJS(key);
-  console.log(`[Telegraph] Connecting — session type: ${type}`);
+  console.log(`[Zgram] Connecting — session type: ${type}`);
   const client = new TelegramClient(
     new StringSession(session), API_ID, API_HASH,
     { connectionRetries: 5, retryDelay: 1000, autoReconnect: true, useWSS: false }
@@ -136,10 +136,10 @@ app.post('/api/read-session-file', (req, res) => {
 
       if (parsed.type === 'telethon') {
         sessionString = toTelethonString(parsed);
-        console.log(`[Telegraph] Read Telethon SQLite — DC${parsed.dcId} ${parsed.serverAddr}:${parsed.port}`);
+        console.log(`[Zgram] Read Telethon SQLite — DC${parsed.dcId} ${parsed.serverAddr}:${parsed.port}`);
       } else {
         sessionString = toPyrogramString(parsed);
-        console.log(`[Telegraph] Read Pyrogram SQLite — DC${parsed.dcId} uid:${parsed.userId}`);
+        console.log(`[Zgram] Read Pyrogram SQLite — DC${parsed.dcId} uid:${parsed.userId}`);
       }
 
       return res.json({ sessionString, type: parsed.type, source: 'sqlite' });
@@ -153,7 +153,7 @@ app.post('/api/read-session-file', (req, res) => {
     return res.json({ sessionString: sess, type: detectType(sess), source: 'text' });
 
   } catch (e) {
-    console.error('[Telegraph] read-session-file error:', e.message);
+    console.error('[Zgram] read-session-file error:', e.message);
     res.status(400).json({ error: e.message });
   }
 });
@@ -167,7 +167,7 @@ app.post('/api/login', async (req, res) => {
 
   const raw  = sessionString.trim();
   const type = detectType(raw);
-  console.log(`[Telegraph] Login attempt — type:${type} length:${raw.length}`);
+  console.log(`[Zgram] Login attempt — type:${type} length:${raw.length}`);
 
   try {
     const client = await getClient(raw);
@@ -183,7 +183,7 @@ app.post('/api/login', async (req, res) => {
       },
     });
   } catch (err) {
-    console.error('[Telegraph] Login error:', err.message);
+    console.error('[Zgram] Login error:', err.message);
     clients.delete(raw);
     res.status(401).json({
       error: err.message,
@@ -251,6 +251,68 @@ app.post('/api/send', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+/* ══════════════════════════════════════
+   CONTACTS
+══════════════════════════════════════ */
+app.post('/api/contacts', async (req, res) => {
+  try {
+    const c = await getClient(req.body.sessionString);
+    const r = await c.invoke(new Api.contacts.GetContacts({ hash: BigInt(0) }));
+    const users = r.users || [];
+    res.json({
+      contacts: users
+        .filter(u => u.className === 'User')
+        .map(u => ({
+          id:        u.id?.toString(),
+          firstName: u.firstName || '',
+          lastName:  u.lastName  || '',
+          username:  u.username || '',
+          phone:     u.phone     || '',
+          premium:   !!u.premium,
+          mutual:    !!u.mutualContact,
+          bot:       !!u.bot,
+        })),
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   ACTIVE SESSIONS (DEVICES)
+══════════════════════════════════════ */
+app.post('/api/sessions', async (req, res) => {
+  try {
+    const c = await getClient(req.body.sessionString);
+    const r = await c.invoke(new Api.account.GetAuthorizations({}));
+    res.json({
+      sessions: (r.authorizations || []).map(a => ({
+        hash:         a.hash?.toString(),
+        current:      !!a.current,
+        officialApp:  !!a.officialApp,
+        appName:      a.appName      || '',
+        appVersion:   a.appVersion   || '',
+        deviceModel:  a.deviceModel  || '',
+        platform:     a.platform     || '',
+        systemVersion:a.systemVersion|| '',
+        ip:           a.ip           || '',
+        country:      a.country      || '',
+        region:       a.region       || '',
+        dateCreated:  a.dateCreated  || 0,
+        dateActive:   a.dateActive   || 0,
+      })),
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sessions/terminate', async (req, res) => {
+  try {
+    const { sessionString, hash } = req.body;
+    if (!hash) return res.status(400).json({ error: 'hash الزامی است' });
+    const c = await getClient(sessionString);
+    await c.invoke(new Api.account.ResetAuthorization({ hash: BigInt(hash) }));
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.post('/api/logout', async (req, res) => {
   const key = req.body.sessionString?.trim();
   try {
@@ -263,4 +325,4 @@ app.get('/health', (_, res) => res.json({ status: 'ok', clients: clients.size })
 app.get('*',       (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`[Telegraph] Running on port ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`[Zgram] Running on port ${PORT}`));

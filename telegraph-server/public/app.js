@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════
-   TELEGRAPH — Real Telegram Client
+   ZGRAM
 ══════════════════════════════════════ */
 
 const API_BASE = window.location.origin;
@@ -7,8 +7,30 @@ const API_BASE = window.location.origin;
 const S = {
   session:null, user:null, dialogs:[], messages:{},
   activeChat:null, replyTo:null, filter:'all',
-  dark:false, pollTimer:null, lastMsgIds:{},
+  dark:false, premium:false, sessionLabel:'', pollTimer:null, lastMsgIds:{},
 };
+
+function loadPrefs(){
+  S.dark    = localStorage.getItem('zg_dark')==='1';
+  S.premium = localStorage.getItem('zg_premium')==='1';
+  S.sessionLabel = localStorage.getItem('zg_session_label')||'';
+  if(S.dark)document.documentElement.setAttribute('data-dark','');
+  if(S.premium)document.documentElement.setAttribute('data-premium','');
+}
+loadPrefs();
+
+/* ── keep layout stable on mobile when the keyboard opens / address bar hides ── */
+function setAppHeight(){
+  const h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+  document.documentElement.style.setProperty('--app-height',h+'px');
+}
+setAppHeight();
+window.addEventListener('resize',setAppHeight);
+window.addEventListener('orientationchange',()=>setTimeout(setAppHeight,150));
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',setAppHeight);
+  window.visualViewport.addEventListener('scroll',setAppHeight);
+}
 
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
@@ -70,7 +92,7 @@ function buildApp(){
   document.body.innerHTML=`
     <div class="loading-screen" id="loadingScreen">
       <div class="ls-logo">✈️</div>
-      <div class="ls-title">Telegraph</div>
+      <div class="ls-title">Zgram</div>
       <div class="spin2"></div>
       <div class="ls-sub" id="loadTxt">در حال اتصال به تلگرام...</div>
     </div>
@@ -106,7 +128,7 @@ function buildApp(){
       <main class="ca" id="ca">
         <div class="empty-st" id="emptySt">
           <div class="eico">✈️</div>
-          <h3>Telegraph</h3>
+          <h3>Zgram</h3>
           <p>یک چت انتخاب کن</p>
         </div>
         <div class="chat-view" id="chatView">
@@ -313,21 +335,33 @@ function toggleEmoji(){
 function openRP(type){
   $('rp').classList.add('open');
   if(type==='info'){const c=S.dialogs.find(x=>x.id===S.activeChat);if(!c){renderSettings();return;}renderChatInfo(c);}
+  else if(type==='backup')renderBackupPanel();
+  else if(type==='devices')renderDevicesPanel();
   else renderSettings();
 }
 function renderChatInfo(chat){
   const col=aColor(chat.name);$('rpTitle').textContent='Info';
   $('rpBody').innerHTML=`<div class="prof-cov" style="background:linear-gradient(135deg,${col},${col}99)"><div class="prof-av">${initials(chat.name)}</div><div class="prof-names"><div class="pn">${esc(chat.name)}</div><div class="pu">${chat.type}</div></div></div>`;
 }
+const ACCENTS=['#2AABEE','#8E24AA','#E53935','#43A047','#FB8C00','#00897B','#5E35B1'];
 function renderSettings(){
-  const u=S.user||{};const col=aColor((u.firstName||'')+' '+(u.lastName||''));
+  const u=S.user||{};const name=(u.firstName||'')+' '+(u.lastName||'');const col=aColor(name);
   $('rpTitle').textContent='Settings';
   $('rpBody').innerHTML=`
-    <div class="prof-cov"><div class="prof-av" style="background:${col}">${initials((u.firstName||'')+' '+(u.lastName||''))}</div>
-    <div class="prof-names"><div class="pn">${esc((u.firstName||'')+' '+(u.lastName||''))}</div><div class="pu">@${u.username||''}</div></div></div>
+    <div class="prof-cov"><div class="prof-av" style="background:${col}">${initials(name)}</div>
+    <div class="prof-names"><div class="pn">${esc(name)}${S.premium?'<span class="prem-badge">⭐</span>':''}</div><div class="pu">@${u.username||''}</div></div></div>
     <div class="isec">
       <div class="irow"><span class="iico">📱</span><div class="iinfo"><div class="ival">+${u.phone||''}</div><div class="ilbl">Phone</div></div></div>
       <div class="irow"><span class="iico">🔑</span><div class="iinfo"><div class="ival">${u.sessionType||'Session String'}</div><div class="ilbl">Login Method</div></div></div>
+      <div class="irow" onclick="renameSession()"><span class="iico">🏷️</span><div class="iinfo"><div class="ival">${esc(S.sessionLabel||'بدون نام — برای تنظیم ضربه بزن')}</div><div class="ilbl">Session Label</div></div></div>
+    </div>
+    <div class="shdr">Zgram Premium</div>
+    <div class="isec">
+      <div class="tog-wrap"><div class="tog-info"><div class="tog-ttl">فعال‌سازی پرمیوم داخلی ⭐</div><div class="tog-sub">افکت‌ها و امکانات ظاهری محلی — جایگزین Telegram Premium واقعی نیست</div></div>
+        <label class="tog"><input type="checkbox" ${S.premium?'checked':''} onchange="togglePremium(this)"><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </div>
+      ${S.premium?`<div class="accent-row">${ACCENTS.map(c=>`<div class="accent-sw${S.accent===c?' on':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`).join('')}</div>`
+                 :`<div class="prem-lock">🔒 رنگ تم اختصاصی، افکت پیام و برچسب ⭐ با فعال‌سازی پرمیوم</div>`}
     </div>
     <div class="shdr">Appearance</div>
     <div class="isec">
@@ -335,13 +369,37 @@ function renderSettings(){
         <label class="tog"><input type="checkbox" ${S.dark?'checked':''} onchange="toggleDark(this)"><div class="tog-track"></div><div class="tog-thumb"></div></label>
       </div>
     </div>
+    <div class="shdr">Data &amp; Backup</div>
+    <div class="isec">
+      <button class="mitem" onclick="openRP('backup')"><span class="mic">🗂️</span><div><div class="mit">بکاپ‌گیری از چت‌ها</div></div></button>
+      <button class="mitem" onclick="exportContacts()"><span class="mic">👥</span><div><div class="mit">خروجی مخاطبین (HTML)</div></div></button>
+      <button class="mitem" onclick="openRP('devices')"><span class="mic">💻</span><div><div class="mit">نشست‌های فعال (Devices)</div></div></button>
+    </div>
     <div class="shdr">Account</div>
     <div class="isec">
       <button class="mitem" onclick="cpSess()"><span class="mic">📋</span><div><div class="mit">Copy Session String</div></div></button>
       <button class="mitem danger" onclick="doLogout()"><span class="mic">🚪</span><span class="mit">Log Out</span></button>
     </div>`;
 }
-function toggleDark(el){S.dark=el.checked;el.checked?document.documentElement.setAttribute('data-dark',''):document.documentElement.removeAttribute('data-dark');toast(el.checked?'🌙 تم تاریک':'☀️ تم روشن');}
+function toggleDark(el){S.dark=el.checked;localStorage.setItem('zg_dark',el.checked?'1':'0');el.checked?document.documentElement.setAttribute('data-dark',''):document.documentElement.removeAttribute('data-dark');toast(el.checked?'🌙 تم تاریک':'☀️ تم روشن');}
+function togglePremium(el){
+  S.premium=el.checked;localStorage.setItem('zg_premium',el.checked?'1':'0');
+  el.checked?document.documentElement.setAttribute('data-premium',''):document.documentElement.removeAttribute('data-premium');
+  toast(el.checked?'⭐ پرمیوم محلی فعال شد':'پرمیوم غیرفعال شد');
+  renderSettings();
+}
+function setAccent(c){
+  S.accent=c;localStorage.setItem('zg_accent',c);
+  document.documentElement.style.setProperty('--blue',c);
+  renderSettings();
+}
+(function(){const a=localStorage.getItem('zg_accent');if(a){S.accent=a;document.documentElement.style.setProperty('--blue',a);}})();
+function renameSession(){
+  const v=prompt('یک نام برای این نشست/سشن انتخاب کن (مثلاً: گوشی شخصی):',S.sessionLabel||'');
+  if(v===null)return;
+  S.sessionLabel=v.trim();localStorage.setItem('zg_session_label',S.sessionLabel);
+  renderSettings();toast('✅ ذخیره شد');
+}
 function cpSess(){if(S.session)navigator.clipboard.writeText(S.session).then(()=>toast('📋 کپی شد')).catch(()=>toast('خطا'));}
 async function doLogout(){
   if(!confirm('خروج؟'))return;
@@ -349,6 +407,192 @@ async function doLogout(){
   S.session=null;S.user=null;S.dialogs=[];S.messages={};
   localStorage.removeItem('tg_session');localStorage.removeItem('tg_user');
   location.reload();
+}
+
+/* ══════════════════════════════
+   HTML EXPORT / BACKUP
+══════════════════════════════ */
+function downloadText(filename,content,mime='text/html'){
+  const blob=new Blob([content],{type:mime+';charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+}
+function exportPage(title,bodyHtml){
+  return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${esc(title)}</title>
+<style>
+*{box-sizing:border-box}body{font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:#F4F4F5;color:#111827;margin:0;padding:0}
+.hd{background:linear-gradient(135deg,#2a5f8f,#1a8dc8);color:#fff;padding:22px 24px}
+.hd h1{margin:0 0 4px;font-size:20px}.hd p{margin:0;opacity:.8;font-size:13px}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:18px;overflow:hidden}
+.card h2{margin:0;padding:14px 18px;font-size:15px;background:#EFEFF4;border-bottom:1px solid #E5E7EB}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 14px;font-size:13px;border-bottom:1px solid #F0F0F0;text-align:right}
+th{color:#6B7280;font-weight:600;background:#FAFAFA}
+.msgs{padding:10px 14px}
+.m{max-width:72%;margin:6px 0;padding:8px 12px;border-radius:12px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.m.out{background:#EFFDDE;margin-left:auto;border-bottom-left-radius:3px}
+.m.in{background:#fff;border:1px solid #eee;margin-right:auto;border-bottom-right-radius:3px}
+.m .sn{font-size:11.5px;font-weight:700;color:#1a8dc8;margin-bottom:2px}
+.m .mt{font-size:10.5px;color:#9CA3AF;margin-top:3px;text-align:left}
+.toc a{display:block;padding:8px 18px;color:#1a8dc8;text-decoration:none;font-size:13.5px;border-bottom:1px solid #F5F5F5}
+.toc a:hover{background:#F8FAFC}
+.footer{text-align:center;color:#9CA3AF;font-size:11.5px;padding:20px}
+</style></head><body>
+<div class="hd"><h1>Zgram — ${esc(title)}</h1><p>خروجی تهیه‌شده در ${new Date().toLocaleString('fa-IR')}</p></div>
+<div class="wrap">${bodyHtml}</div>
+<div class="footer">تهیه‌شده با Zgram · فقط برای استفاده شخصی</div>
+</body></html>`;
+}
+
+async function exportContacts(){
+  toast('⏳ در حال دریافت مخاطبین...');
+  const res=await api('contacts',{});
+  if(res.error){toast('⚠️ '+res.error);return;}
+  const rows=(res.contacts||[]).map(c=>`<tr><td>${esc(((c.firstName||'')+' '+(c.lastName||'')).trim()||'—')}</td>
+    <td>${c.username?'@'+esc(c.username):'—'}</td><td>+${esc(c.phone||'—')}</td>
+    <td>${c.premium?'⭐':''}${c.bot?'🤖':''}${c.mutual?'🤝':''}</td></tr>`).join('');
+  const body=`<div class="card"><h2>👥 مخاطبین (${(res.contacts||[]).length})</h2>
+    <table><tr><th>نام</th><th>یوزرنیم</th><th>شماره</th><th></th></tr>${rows||'<tr><td colspan=4>موردی نیست</td></tr>'}</table></div>`;
+  downloadText('zgram-contacts.html',exportPage('مخاطبین',body));
+  toast('✅ فایل مخاطبین دانلود شد');
+}
+
+/* ── DEVICES / ACTIVE SESSIONS ── */
+function fmtDT(ts){return ts?new Date(ts*1000).toLocaleString('fa-IR'):'—';}
+async function renderDevicesPanel(){
+  $('rpTitle').textContent='Active Sessions';
+  $('rpBody').innerHTML='<div style="padding:24px;text-align:center;color:var(--text3)">در حال بارگذاری...</div>';
+  const res=await api('sessions',{});
+  if(res.error){$('rpBody').innerHTML=`<div style="padding:20px;color:var(--red);font-size:13px">${esc(res.error)}</div>`;return;}
+  S._sessions=res.sessions||[];
+  const rows=S._sessions.map(s=>`
+    <div class="dev-row">
+      <div class="dev-top"><span class="dev-name">${esc(s.appName||s.deviceModel||'دستگاه ناشناس')} ${s.officialApp?'✅':''}</span>${s.current?'<span class="dev-cur">این دستگاه</span>':''}</div>
+      <div class="dev-sub">${esc(s.deviceModel||'')} · ${esc(s.platform||'')} ${esc(s.systemVersion||'')}
+      <br>📍 ${esc(s.country||'—')} ${s.ip?'· '+esc(s.ip):''}
+      <br>🕒 آخرین فعالیت: ${fmtDT(s.dateActive)} — ایجاد: ${fmtDT(s.dateCreated)}</div>
+      ${s.current?'':`<button class="dev-term" onclick="terminateSession('${s.hash}')">🗑️ پایان دادن به این نشست</button>`}
+    </div>`).join('');
+  $('rpBody').innerHTML=`
+    <div class="isec" style="border-bottom:none">
+      <button class="mitem" onclick="exportSessions()"><span class="mic">📄</span><div><div class="mit">خروجی HTML از لیست نشست‌ها</div></div></button>
+    </div>
+    ${rows||'<div style="padding:20px;text-align:center;color:var(--text3)">نشستی یافت نشد</div>'}`;
+}
+async function terminateSession(hash){
+  if(!confirm('این نشست قطع شود؟ دستگاه مربوطه از اکانت خارج می‌شود.'))return;
+  const res=await api('sessions/terminate',{hash});
+  if(res.error){toast('⚠️ '+res.error);return;}
+  toast('✅ نشست قطع شد');renderDevicesPanel();
+}
+function exportSessions(){
+  const rows=(S._sessions||[]).map(s=>`<tr><td>${esc(s.appName||s.deviceModel||'—')}${s.current?' (این دستگاه)':''}</td>
+    <td>${esc(s.platform||'')} ${esc(s.systemVersion||'')}</td><td>${esc(s.country||'—')}</td>
+    <td>${fmtDT(s.dateActive)}</td><td>${fmtDT(s.dateCreated)}</td></tr>`).join('');
+  const body=`<div class="card"><h2>💻 نشست‌های فعال (${(S._sessions||[]).length})</h2>
+    <table><tr><th>دستگاه</th><th>پلتفرم</th><th>کشور</th><th>آخرین فعالیت</th><th>ایجاد</th></tr>${rows||'<tr><td colspan=5>موردی نیست</td></tr>'}</table></div>`;
+  downloadText('zgram-sessions.html',exportPage('نشست‌های فعال',body));
+  toast('✅ فایل دانلود شد');
+}
+
+/* ── CHAT BACKUP ── */
+const BK={sel:new Set(),tab:'all',q:''};
+function renderBackupPanel(){
+  $('rpTitle').textContent='بکاپ‌گیری';
+  const types=[['all','همه'],['user','خصوصی'],['group','گروه'],['channel','کانال'],['bot','بات']];
+  $('rpBody').innerHTML=`
+    <div class="bk-tabs">${types.map(([k,l])=>`<button class="bk-tab${BK.tab===k?' on':''}" onclick="bkSetTab('${k}')">${l}</button>`).join('')}</div>
+    <div class="bk-toolbar">
+      <input type="text" placeholder="جستجوی چت..." value="${esc(BK.q)}" oninput="bkSearch(this.value)"/>
+      <button class="bk-link" onclick="bkSelectAll()">انتخاب همه</button>
+      <button class="bk-link" onclick="bkClearSel()">هیچ‌کدام</button>
+    </div>
+    <div class="bk-list" id="bkList"></div>
+    <div class="bk-opts">
+      <div class="bk-opt-row"><span>حداکثر پیام هر چت</span>
+        <select id="bkLimit"><option value="100">۱۰۰</option><option value="300">۳۰۰</option><option value="500" selected>۵۰۰</option><option value="1000">۱۰۰۰</option><option value="999999">کامل (ممکن است طول بکشد)</option></select>
+      </div>
+      <div class="bk-opt-row"><span>حداکثر حجم هر فایل</span>
+        <select id="bkSize"><option value="1">۱ مگابایت</option><option value="3" selected>۳ مگابایت</option><option value="8">۸ مگابایت</option><option value="999">بدون محدودیت</option></select>
+      </div>
+      <div class="bk-opt-row"><span>یک فایل جدا برای هر چت</span>
+        <label class="tog"><input type="checkbox" id="bkSplit"><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </div>
+    </div>
+    <button class="btn btn-blue bk-go" onclick="runBackup()">⬇️ شروع بکاپ‌گیری (<span id="bkCount">0</span> چت)</button>
+    <div class="bk-progress" id="bkProg"></div>`;
+  bkRenderList();
+}
+function bkSetTab(k){BK.tab=k;bkRenderList();}
+function bkSearch(v){BK.q=v;bkRenderList();}
+function bkSelectAll(){bkVisible().forEach(c=>BK.sel.add(c.id));bkRenderList();}
+function bkClearSel(){BK.sel.clear();bkRenderList();}
+function bkVisible(){
+  let chats=[...S.dialogs];
+  if(BK.tab!=='all')chats=chats.filter(c=>c.type===BK.tab);
+  if(BK.q)chats=chats.filter(c=>c.name.toLowerCase().includes(BK.q.toLowerCase()));
+  return chats;
+}
+function bkToggle(id){BK.sel.has(id)?BK.sel.delete(id):BK.sel.add(id);bkRenderList();}
+function bkRenderList(){
+  const chats=bkVisible();
+  $('bkList').innerHTML=chats.map(c=>`
+    <div class="bk-row" onclick="bkToggle('${c.id}')">
+      <input type="checkbox" onclick="event.stopPropagation();bkToggle('${c.id}')" ${BK.sel.has(c.id)?'checked':''}/>
+      <div class="bk-av" style="background:${aColor(c.name)}">${initials(c.name)}</div>
+      <div class="bk-name">${esc(c.name)}</div>
+    </div>`).join('')||'<div style="padding:16px;text-align:center;color:var(--text3)">چتی نیست</div>';
+  const cnt=$('bkCount');if(cnt)cnt.textContent=BK.sel.size;
+}
+async function fetchChatMessagesForBackup(chatId,maxMsgs,maxBytes){
+  let all=[],offsetId=0,sizeBytes=0,guard=0;
+  while(all.length<maxMsgs&&guard<60){
+    guard++;
+    const res=await api('messages',{chatId,limit:Math.min(100,maxMsgs-all.length),offsetId});
+    if(res.error||!res.messages?.length)break;
+    const batch=res.messages; // oldest→newest within this page
+    for(const m of batch){
+      const sz=(m.text||'').length+40;
+      if(sizeBytes+sz>maxBytes)return all;
+      sizeBytes+=sz;all.push(m);
+    }
+    if(batch.length<Math.min(100,maxMsgs-all.length))break;
+    offsetId=batch[0].id; // fetch older than the oldest one we just got
+  }
+  return all.sort((a,b)=>a.date-b.date);
+}
+async function runBackup(){
+  const ids=[...BK.sel];
+  if(!ids.length){toast('⚠️ حداقل یک چت انتخاب کن');return;}
+  const maxMsgs=parseInt($('bkLimit').value||'500');
+  const maxBytes=parseFloat($('bkSize').value||'3')*1024*1024;
+  const split=$('bkSplit').checked;
+  const prog=$('bkProg');
+  let toc='',sections='';
+  for(let i=0;i<ids.length;i++){
+    const chat=S.dialogs.find(c=>c.id===ids[i]);if(!chat)continue;
+    prog.textContent=`در حال دریافت «${chat.name}» (${i+1}/${ids.length})...`;
+    const msgs=await fetchChatMessagesForBackup(chat.id,maxMsgs,maxBytes);
+    const bubbles=msgs.map(m=>`<div class="m ${m.out?'out':'in'}">${!m.out&&m.senderName?`<div class="sn">${esc(m.senderName)}</div>`:''}${esc(m.text)}<div class="mt">${fmtDT(m.date)}</div></div>`).join('');
+    const anchor='c'+chat.id;
+    const sec=`<div class="card" id="${anchor}"><h2>${chat.type==='channel'?'📢':chat.type==='group'?'👥':chat.type==='bot'?'🤖':'👤'} ${esc(chat.name)} <span style="font-weight:400;color:#9CA3AF;font-size:12px">(${msgs.length} پیام)</span></h2><div class="msgs">${bubbles||'<p style="padding:14px;color:#9CA3AF">پیامی یافت نشد</p>'}</div></div>`;
+    if(split){
+      downloadText(`zgram-chat-${(chat.name||'chat').replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,40)}.html`,exportPage(chat.name,sec));
+    }else{
+      toc+=`<a href="#${anchor}">${esc(chat.name)} — ${msgs.length} پیام</a>`;
+      sections+=sec;
+    }
+  }
+  if(!split){
+    const full=`<div class="card"><h2>فهرست</h2><div class="toc">${toc}</div></div>${sections}`;
+    downloadText('zgram-backup.html',exportPage('بکاپ چت‌ها',full));
+  }
+  prog.textContent='✅ بکاپ‌گیری تمام شد.';
+  toast('✅ فایل(های) بکاپ دانلود شد');
 }
 
 function bindEvents(){
@@ -377,7 +621,7 @@ function buildLogin(){
       <div class="login-card">
         <div class="login-top">
           <div class="login-logo">✈️</div>
-          <div class="login-title">Telegraph</div>
+          <div class="login-title">Zgram</div>
           <div class="login-sub">کلاینت واقعی تلگرام</div>
         </div>
         <div class="login-body">
@@ -398,11 +642,6 @@ function buildLogin(){
           <!-- FILE -->
           <div id="src-file" class="src-panel">
             <label class="lbl">فایل Session</label>
-            <div class="file-info-box">
-              📌 پشتیبانی از:
-              <strong>.session</strong> (SQLite — Telethon/Pyrogram) و
-              <strong>.txt / .env</strong> (متن ساده)
-            </div>
             <div class="file-drop" id="fileDrop" onclick="$('fi').click()">
               <div class="di">📂</div>
               <div>فایل را اینجا بنداز یا کلیک کن</div>
@@ -419,10 +658,6 @@ function buildLogin(){
 
           <button class="btn btn-blue" id="loginBtn" onclick="doLogin()">🔐 ورود به تلگرام</button>
 
-          <div class="info-box" style="margin-top:14px">
-            ✅ پشتیبانی از <strong>Pyrogram</strong>، <strong>Telethon</strong> و <strong>GramJS</strong> —
-            فرمت بصورت خودکار تشخیص داده و تبدیل می‌شود.
-          </div>
           <div class="warn-box">⚠️ هرگز Session String خود را با کسی به اشتراک نگذارید.</div>
 
           <div id="ldr" class="ldr hidden"><div class="spin"></div><span id="ldrTxt">در حال اتصال...</span></div>
@@ -566,7 +801,7 @@ function clearErr(){$('errBox').classList.add('hidden');}
   const user=localStorage.getItem('tg_user');
   if(sess&&user){
     S.session=sess;S.user=JSON.parse(user);
-    document.body.innerHTML=`<div class="loading-screen"><div class="ls-logo">✈️</div><div class="ls-title">Telegraph</div><div class="spin2"></div><div class="ls-sub">در حال بارگذاری...</div></div>`;
+    document.body.innerHTML=`<div class="loading-screen"><div class="ls-logo">✈️</div><div class="ls-title">Zgram</div><div class="spin2"></div><div class="ls-sub">در حال بارگذاری...</div></div>`;
     try{
       const v=await fetch(API_BASE+'/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionString:sess})}).then(r=>r.json());
       if(v.error){localStorage.removeItem('tg_session');localStorage.removeItem('tg_user');buildLogin();}
