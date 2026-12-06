@@ -1,4 +1,4 @@
-# ⚡ Zgram — Real Telegram Client
+# Zgram — Telegram-style Web Client
 
 A full-featured Telegram web client with session string login.
 
@@ -23,6 +23,17 @@ with app:
     print(app.export_session_string())
 "
 ```
+
+## UI refresh (3.1.0)
+- Telegram Android-inspired four-tab navigation: Chats, Contacts, Settings, Profile
+- Three-dot overflow menu replaces the hamburger entry point
+- Refined mobile sizing, safe-area handling, scrolling and message layout
+- Translucent bottom navigation treatment and rounded interface surfaces
+- Roboto/system typography without a required Google Fonts network request
+- Appearance controls for outgoing message and reply/accent colors
+- Reduced-motion support
+
+The refresh is focused on presentation. It does not add unsupported Telegram server features or change the existing session/authentication implementation.
 
 ## Features
 - ✅ Real Telegram connection via GramJS

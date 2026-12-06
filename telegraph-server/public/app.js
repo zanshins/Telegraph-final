@@ -13,6 +13,8 @@ const S = {
   replyTo: null, filter: 'all', search: '',
   dark: false, premium: true,
   themeColor: '#2AABEE',
+  bubbleColor: '#EFFDDE',
+  replyColor: '#2AABEE',
   wallpaper: 'default',
   fontSize: 'medium',
   pollTimer: null, lastMsgIds: {},
@@ -28,6 +30,8 @@ function loadPrefs() {
   S.dark         = localStorage.getItem('zg_dark') === '1';
   S.premium      = localStorage.getItem('zg_premium') !== '0'; // default on
   S.themeColor   = localStorage.getItem('zg_color')     || '#2AABEE';
+  S.bubbleColor  = localStorage.getItem('zg_bubble_color') || '#EFFDDE';
+  S.replyColor   = localStorage.getItem('zg_reply_color') || S.themeColor;
   S.wallpaper    = localStorage.getItem('zg_wallpaper') || 'default';
   S.fontSize     = localStorage.getItem('zg_fontsize')  || 'medium';
   S.notifications= localStorage.getItem('zg_notif')    !== '0';
@@ -37,6 +41,8 @@ function loadPrefs() {
   if (S.dark)    document.documentElement.setAttribute('data-dark', '');
   if (S.premium) document.documentElement.setAttribute('data-premium', '');
   applyThemeColor(S.themeColor);
+  document.documentElement.style.setProperty('--bg-bubble-out', S.bubbleColor);
+  document.documentElement.style.setProperty('--reply-accent', S.replyColor);
   applyFontSize(S.fontSize);
   applyWallpaper(S.wallpaper);
 }
@@ -45,6 +51,8 @@ function savePrefs() {
   localStorage.setItem('zg_dark',    S.dark    ? '1' : '0');
   localStorage.setItem('zg_premium', S.premium ? '1' : '0');
   localStorage.setItem('zg_color',      S.themeColor);
+  localStorage.setItem('zg_bubble_color', S.bubbleColor);
+  localStorage.setItem('zg_reply_color', S.replyColor);
   localStorage.setItem('zg_wallpaper',  S.wallpaper);
   localStorage.setItem('zg_fontsize',   S.fontSize);
   localStorage.setItem('zg_notif',  S.notifications ? '1' : '0');
@@ -59,6 +67,7 @@ function applyThemeColor(hex) {
   document.documentElement.style.setProperty('--blue', hex);
   document.documentElement.style.setProperty('--blue-dark', dark);
   document.documentElement.style.setProperty('--blue-light', `rgba(${r},${g},${b},.12)`);
+  document.documentElement.style.setProperty('--reply-accent', S.replyColor || hex);
 }
 
 function applyFontSize(size) {
@@ -205,7 +214,7 @@ function buildApp() {
   <aside class="sb" id="sb">
     <div class="sb-hdr">
       <button class="ib sb-menu-btn" id="menuBtn" title="Menu">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
       </button>
       <div class="sb-search">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -227,22 +236,18 @@ function buildApp() {
       <div class="msg-loading"><div class="spin2"></div> Loading chats…</div>
     </div>
 
-    <nav class="sb-nav">
-      <button class="sb-nav-btn on" data-nav="chats" id="navChats">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-        Chats
+    <nav class="sb-nav" aria-label="Main navigation">
+      <button class="sb-nav-btn on" data-nav="chats" id="navChats" aria-label="Chats">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Chats</span>
       </button>
-      <button class="sb-nav-btn" data-nav="contacts" id="navContacts">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-        Contacts
+      <button class="sb-nav-btn" data-nav="contacts" id="navContacts" aria-label="Contacts">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Contacts</span>
       </button>
-      <button class="sb-nav-btn" data-nav="calls" id="navCalls">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-        Calls
+      <button class="sb-nav-btn" data-nav="settings" id="navSettings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59.24 1.13.56 1.62.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Settings</span>
       </button>
-      <button class="sb-nav-btn" data-nav="settings" id="navSettings">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        Settings
+      <button class="sb-nav-btn" data-nav="profile" id="navProfile" aria-label="Profile">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg><span>Profile</span>
       </button>
     </nav>
   </aside>
@@ -913,6 +918,9 @@ function closeDrawer() {
 ════════════════════════════════════════════════════════ */
 function openRp(page) {
   $('rp').classList.add('open');
+  const navKey = page === 'contacts' ? 'contacts' : page === 'profile' ? 'profile' :
+    ['settings','appearance','notifications','premium','sessions','backup'].includes(page) ? 'settings' : null;
+  if (navKey) qA('.sb-nav-btn').forEach(b => b.classList.toggle('on', b.dataset.nav === navKey));
   $('rpEdit').style.display = 'none';
   const pages = {
     info:         () => renderChatInfo(),
@@ -1042,19 +1050,32 @@ function renderSettings() {
 function renderProfile() {
   const u = S.user || {};
   const name = [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Unknown';
-  $('rpTitle').textContent = 'My Profile';
+  $('rpTitle').textContent = 'Profile';
   $('rpBody').innerHTML = `
-    <div style="text-align:center;padding:28px 20px 20px">
-      <div style="width:88px;height:88px;border-radius:50%;background:${aColor(name)};display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#fff;margin:0 auto 14px">${initials(name)}</div>
-      <div style="font-size:20px;font-weight:700">${esc(name)}</div>
-      ${u.username ? `<div style="color:var(--blue);margin-top:4px">@${u.username}</div>` : ''}
-      ${u.phone    ? `<div style="color:var(--text2);margin-top:4px;font-size:14px">+${u.phone}</div>` : ''}
+    <div class="profile-hero">
+      <div class="profile-hero-avatar" style="background:${aColor(name)}">${initials(name)}</div>
+      <div class="profile-hero-name">${esc(name)}</div>
+      ${u.username ? `<div class="profile-hero-username">@${esc(u.username)}</div>` : ''}
+      ${u.phone ? `<div class="profile-hero-phone">+${esc(u.phone)}</div>` : ''}
     </div>
+    <div class="profile-actions">
+      <button class="profile-action" onclick="openRp('settings')"><span>⚙️</span>Settings</button>
+      <button class="profile-action" onclick="openRp('backup')"><span>💾</span>Export</button>
+      <button class="profile-action" onclick="openRp('premium')"><span>⭐</span>Premium</button>
+    </div>
+    <div class="section-hdr">Account</div>
     <div class="info-section">
       <div class="info-row"><span class="info-icon">🆔</span><div class="info-info"><div class="info-val">${u.id||'—'}</div><div class="info-lbl">Telegram ID</div></div></div>
-      <div class="info-row"><span class="info-icon">📱</span><div class="info-info"><div class="info-val">${u.phone?'+'+u.phone:'—'}</div><div class="info-lbl">Phone</div></div></div>
-      <div class="info-row"><span class="info-icon">👤</span><div class="info-info"><div class="info-val">${u.username?'@'+u.username:'—'}</div><div class="info-lbl">Username</div></div></div>
-    </div>`;
+      <div class="info-row"><span class="info-icon">📱</span><div class="info-info"><div class="info-val">${u.phone?'+'+esc(u.phone):'—'}</div><div class="info-lbl">Phone number</div></div></div>
+      <div class="info-row"><span class="info-icon">👤</span><div class="info-info"><div class="info-val">${u.username?'@'+esc(u.username):'—'}</div><div class="info-lbl">Username</div></div></div>
+      <div class="info-row"><span class="info-icon">🔐</span><div class="info-info"><div class="info-val">${esc(S.sessionLabel || detectLocal(S.session) || 'Session')}</div><div class="info-lbl">Current sign-in method</div></div></div>
+    </div>
+    <div class="section-hdr">Zgram</div>
+    <div class="info-section">
+      <button class="menu-item" onclick="openRp('premium')"><span class="mi-icon">⭐</span><div class="mi-body"><div class="mi-title">Zgram Premium</div><div class="mi-sub">${S.premium?'Enabled on this device':'Explore extra features'}</div></div><span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="openRp('sessions')"><span class="mi-icon">📱</span><div class="mi-body"><div class="mi-title">Devices</div><div class="mi-sub">Active account sessions</div></div><span class="mi-arrow">›</span></button>
+    </div>
+    <div class="profile-credit"><a href="https://t.me/zanshin_channel" target="_blank" rel="noopener">t.me/zanshin_channel</a></div>`;
 }
 
 function renderAppearance() {
@@ -1096,6 +1117,16 @@ function renderAppearance() {
       ${themeColors.map(c=>`<div class="color-swatch${S.themeColor===c?' selected':''}" style="background:${c}" onclick="setThemeColor('${c}')"></div>`).join('')}
     </div>
 
+    <div class="section-hdr">Chat Colors</div>
+    <div class="appearance-color-row">
+      <label for="bubbleColorInput">Outgoing message</label>
+      <input id="bubbleColorInput" type="color" value="${S.bubbleColor}" aria-label="Outgoing message color"/>
+    </div>
+    <div class="appearance-color-row">
+      <label for="replyColorInput">Reply and accent</label>
+      <input id="replyColorInput" type="color" value="${S.replyColor}" aria-label="Reply accent color"/>
+    </div>
+
     <!-- Font Size -->
     <div class="section-hdr">Font Size</div>
     <div style="padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1120,6 +1151,9 @@ function renderAppearance() {
       <input type="file" id="wpUpload" accept="image/*" style="display:none" onchange="uploadWallpaper(this)"/>
     </div>`;
 
+  $('bubbleColorInput')?.addEventListener('input', e => setBubbleColor(e.target.value));
+  $('replyColorInput')?.addEventListener('input', e => setReplyColor(e.target.value));
+
   $('darkTog').addEventListener('change', e => {
     S.dark = e.target.checked;
     if (S.dark) document.documentElement.setAttribute('data-dark','');
@@ -1132,6 +1166,18 @@ function renderAppearance() {
 function setThemeColor(hex) {
   S.themeColor = hex; applyThemeColor(hex); savePrefs();
   renderAppearance(); toast('🎨 Theme color changed');
+}
+function setBubbleColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  S.bubbleColor = hex;
+  document.documentElement.style.setProperty('--bg-bubble-out', hex);
+  savePrefs();
+}
+function setReplyColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  S.replyColor = hex;
+  document.documentElement.style.setProperty('--reply-accent', hex);
+  savePrefs();
 }
 function setFontSize(size) {
   S.fontSize = size; applyFontSize(size); savePrefs();
@@ -1616,6 +1662,19 @@ function closeModal() {
 /* ════════════════════════════════════════════════════════
    EVENT BINDINGS
 ════════════════════════════════════════════════════════ */
+function openTopMenu(e) {
+  const ctx = $('ctxMenu');
+  ctx.innerHTML = `
+    <button class="ctx-item" onclick="openRp('contacts');hideCtx()"><span class="ci-ic">👥</span>Contacts</button>
+    <button class="ctx-item" onclick="openRp('sessions');hideCtx()"><span class="ci-ic">📱</span>Devices</button>
+    <button class="ctx-item" onclick="openRp('backup');hideCtx()"><span class="ci-ic">💾</span>Export data</button>
+    <button class="ctx-item" onclick="openRp('premium');hideCtx()"><span class="ci-ic">⭐</span>Zgram Premium</button>
+    <button class="ctx-item" onclick="openRp('profile');hideCtx()"><span class="ci-ic">👤</span>My Profile</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item danger" onclick="doLogout();hideCtx()"><span class="ci-ic">↪</span>Log Out</button>`;
+  posCtx(ctx, e);
+}
+
 function bindEvents() {
   /* Send */
   $('sendBtn').addEventListener('click', sendMsg);
@@ -1638,24 +1697,33 @@ function bindEvents() {
     renderDialogs();
   });
 
-  /* Sidebar nav */
+  /* Four-tab navigation matching the redesigned Android layout */
   qA('.sb-nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       qA('.sb-nav-btn').forEach(b => b.classList.remove('on'));
       btn.classList.add('on');
       const nav = btn.dataset.nav;
-      if (nav === 'settings') openRp('settings');
+      if (nav === 'chats') {
+        $('rp').classList.remove('open');
+        $('ca').classList.remove('slide-in');
+        $('sb').classList.remove('slide-out');
+        $('chatView').classList.remove('open');
+        $('emptyState').style.display = '';
+        S.activeChat = null;
+        S.activeChatObj = null;
+        renderDialogs();
+      } else if (nav === 'settings') openRp('settings');
       else if (nav === 'contacts') openRp('contacts');
-      else if (nav === 'calls') toast('📞 Calls feature coming soon');
+      else if (nav === 'profile') openRp('profile');
     });
   });
 
-  /* Menu btn → drawer */
-  $('menuBtn').addEventListener('click', openDrawer);
+  /* Three-dot overflow menu */
+  $('menuBtn').addEventListener('click', openTopMenu);
   $('drawerOverlay').addEventListener('click', closeDrawer);
 
   /* Right panel */
-  $('rpClose').addEventListener('click', () => $('rp').classList.remove('open'));
+  $('rpClose').addEventListener('click', () => { $('rp').classList.remove('open'); qA('.sb-nav-btn').forEach(b => b.classList.toggle('on', b.dataset.nav === 'chats')); });
   $('chatInfoBtn').addEventListener('click', () => openRp('info'));
 
   /* Header action btns */
