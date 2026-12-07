@@ -52,6 +52,58 @@ const IC = {
   mark:    `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`,
 };
 
+/* Small inline type badges (replace emoji markers in chat list / backup) */
+const IC_INLINE = {
+  channel: `<svg viewBox="0 0 24 24" style="display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:var(--text3)"><path d="M12 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 1c-1.1 0-2 .9-2 2v4h-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2v3H8v-4c0-1.1-.9-2-2-2s-2 .9-2 2v6h16v-6c0-1.1-.9-2-2-2z"/></svg>`,
+  group:   `<svg viewBox="0 0 24 24" style="display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:var(--text3)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,
+  bot:     `<svg viewBox="0 0 24 24" style="display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:var(--text3)"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zm9 5h-9V15h9v1.5zm-1-3.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>`,
+};
+
+/* ════════════════════════════════════════════════════════
+   LANGUAGE (EN / FA) — chrome translations + RTL
+════════════════════════════════════════════════════════ */
+const I18N = {
+  en: {
+    nav_chats:'Chats', nav_contacts:'Contacts', nav_settings:'Settings', nav_profile:'Profile',
+    drawer_settings:'Settings', drawer_sessions:'Active Sessions', drawer_contacts:'Contacts',
+    drawer_premium:'Zgram Premium', drawer_premium_sub:'Exclusive features', drawer_backup:'Backup & Export',
+    drawer_appearance:'Appearance', drawer_notifications:'Notifications', drawer_logout:'Log Out',
+    settings_title:'Settings', settings_edit_profile:'Edit Profile', settings_edit_profile_sub:'Name, bio, photo',
+    settings_notifications:'Notifications and Sounds', settings_privacy:'Privacy and Security',
+    settings_privacy_sub:'Last seen, blocked users', settings_data:'Data and Storage', settings_data_sub:'Auto-download, usage',
+    settings_appearance:'Appearance', settings_appearance_sub:'Themes, wallpaper, font size',
+    settings_folders:'Chat Folders', settings_power:'Power Saving', settings_language:'Language',
+    settings_devices:'Devices', settings_devices_sub:'Active sessions', settings_contacts:'Contacts',
+    settings_premium:'Zgram Premium', settings_backup:'Backup & Export', settings_backup_sub:'Chats, contacts, media, devices',
+    settings_copy_session:'Copy Session String', settings_logout:'Log Out',
+    btn_save:'Save', btn_cancel:'Cancel', btn_close:'Close',
+  },
+  fa: {
+    nav_chats:'چت‌ها', nav_contacts:'مخاطبین', nav_settings:'تنظیمات', nav_profile:'پروفایل',
+    drawer_settings:'تنظیمات', drawer_sessions:'نشست‌های فعال', drawer_contacts:'مخاطبین',
+    drawer_premium:'پرمیوم زی‌گرام', drawer_premium_sub:'قابلیت‌های ویژه', drawer_backup:'بکاپ و خروجی',
+    drawer_appearance:'ظاهر برنامه', drawer_notifications:'اعلان‌ها', drawer_logout:'خروج از حساب',
+    settings_title:'تنظیمات', settings_edit_profile:'ویرایش پروفایل', settings_edit_profile_sub:'نام، بیوگرافی، عکس',
+    settings_notifications:'اعلان‌ها و صداها', settings_privacy:'حریم خصوصی و امنیت',
+    settings_privacy_sub:'آخرین بازدید، کاربران مسدود', settings_data:'داده و حافظه', settings_data_sub:'دانلود خودکار، مصرف',
+    settings_appearance:'ظاهر برنامه', settings_appearance_sub:'تم، پس‌زمینه، اندازه فونت',
+    settings_folders:'پوشه‌های چت', settings_power:'مدیریت مصرف باتری', settings_language:'زبان',
+    settings_devices:'دستگاه‌ها', settings_devices_sub:'نشست‌های فعال', settings_contacts:'مخاطبین',
+    settings_premium:'پرمیوم زی‌گرام', settings_backup:'بکاپ و خروجی', settings_backup_sub:'چت‌ها، مخاطبین، مدیا، دستگاه‌ها',
+    settings_copy_session:'کپی Session String', settings_logout:'خروج از حساب',
+    btn_save:'ذخیره', btn_cancel:'انصراف', btn_close:'بستن',
+  },
+};
+function t(key){ return (I18N[S.lang] && I18N[S.lang][key]) || I18N.en[key] || key; }
+function applyI18n(root=document){ root.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); }); }
+function setLanguage(lang){
+  S.lang = lang; savePrefs();
+  document.documentElement.setAttribute('dir', lang==='fa' ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', lang);
+  applyI18n();
+  toast(lang==='fa' ? 'زبان به فارسی تغییر کرد' : 'Language set to English');
+}
+
 /* ── STATE ─────────────────────────────────────────────── */
 const S = {
   session:null, user:null, dialogs:[], messages:{},
@@ -63,6 +115,8 @@ const S = {
   pollTimer:null, lastMsgIds:{},
   sessions:[], contacts:[],
   notifications:true, soundEnabled:true, sessionLabel:'',
+  lang:'en', powerSaving:false, autoDownloadMaxMB:10,
+  privacy:null, blocked:[],
 };
 
 /* ── PREFS ─────────────────────────────────────────────── */
@@ -77,8 +131,14 @@ function loadPrefs() {
   S.notifications = localStorage.getItem('zg_notif')   !== '0';
   S.soundEnabled  = localStorage.getItem('zg_sound')   !== '0';
   S.sessionLabel  = localStorage.getItem('zg_session_label') || '';
+  S.lang          = localStorage.getItem('zg_lang') || 'en';
+  S.powerSaving   = localStorage.getItem('zg_power_saving') === '1';
+  S.autoDownloadMaxMB = parseFloat(localStorage.getItem('zg_autodl_mb')) || 10;
   if (S.dark)    document.documentElement.setAttribute('data-dark','');
   if (S.premium) document.documentElement.setAttribute('data-premium','');
+  if (S.powerSaving) document.documentElement.setAttribute('data-power-saving','');
+  document.documentElement.setAttribute('dir', S.lang==='fa'?'rtl':'ltr');
+  document.documentElement.setAttribute('lang', S.lang);
   applyThemeColor(S.themeColor);
   document.documentElement.style.setProperty('--bg-bubble-out', S.bubbleColor);
   document.documentElement.style.setProperty('--reply-accent', S.replyColor);
@@ -95,6 +155,9 @@ function savePrefs() {
   localStorage.setItem('zg_fontsize',   S.fontSize);
   localStorage.setItem('zg_notif',  S.notifications ? '1' : '0');
   localStorage.setItem('zg_sound',  S.soundEnabled  ? '1' : '0');
+  localStorage.setItem('zg_lang', S.lang);
+  localStorage.setItem('zg_power_saving', S.powerSaving ? '1' : '0');
+  localStorage.setItem('zg_autodl_mb', String(S.autoDownloadMaxMB));
 }
 function applyThemeColor(hex) {
   if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
@@ -148,6 +211,59 @@ function fmtDate(ts){
 function fmtFullDate(ts){return new Date(ts*1000).toLocaleDateString('en',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
 function linkify(text){return esc(text).replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--text-link);text-decoration:none">$1</a>')}
+
+/* ════════════════════════════════════════════════════════
+   REAL AVATAR PHOTOS (not just initials)
+════════════════════════════════════════════════════════ */
+S.avatarCache = new Map(); // peerId -> dataURL | null (null = confirmed no photo)
+S.avatarInFlight = new Set();
+let _avatarQueue = [], _avatarActive = 0;
+const AVATAR_CONCURRENCY = 4;
+
+function avatarBlock(peerId, name, extraAttrs=''){
+  // Returns the inner HTML for an avatar circle: initials shown immediately,
+  // real photo swapped in asynchronously once loaded (hydrateAvatars()).
+  const col = aColor(name), txt = initials(name);
+  const cached = S.avatarCache.get(peerId);
+  if (cached) return `<img src="${cached}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+  return `<span class="av-fallback" data-avatar-peer="${peerId}" data-avatar-name="${esc(name)}" ${extraAttrs} style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${col}">${txt}</span>`;
+}
+function queueAvatarLoad(peerId, onLoaded){
+  if (!peerId || S.avatarCache.has(peerId) || S.avatarInFlight.has(peerId)) {
+    if (S.avatarCache.has(peerId) && S.avatarCache.get(peerId)) onLoaded?.(S.avatarCache.get(peerId));
+    return;
+  }
+  S.avatarInFlight.add(peerId);
+  _avatarQueue.push({ peerId, onLoaded });
+  pumpAvatarQueue();
+}
+function pumpAvatarQueue(){
+  while (_avatarActive < AVATAR_CONCURRENCY && _avatarQueue.length) {
+    const job = _avatarQueue.shift();
+    _avatarActive++;
+    api('avatar', { peerId: job.peerId }).then(res=>{
+      const photo = res?.photo || null;
+      S.avatarCache.set(job.peerId, photo);
+      S.avatarInFlight.delete(job.peerId);
+      if (photo) job.onLoaded?.(photo);
+    }).catch(()=>{ S.avatarCache.set(job.peerId, null); S.avatarInFlight.delete(job.peerId); })
+      .finally(()=>{ _avatarActive--; pumpAvatarQueue(); });
+  }
+}
+function hydrateAvatars(root=document){
+  root.querySelectorAll('[data-avatar-peer]').forEach(el=>{
+    const peerId = el.dataset.avatarPeer;
+    if (!peerId) return;
+    queueAvatarLoad(peerId, photo=>{
+      // Swap the fallback initials span for a real <img>, in place.
+      if (!document.body.contains(el)) return;
+      const img = document.createElement('img');
+      img.src = photo; img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+      el.replaceWith(img);
+    });
+  });
+}
 
 /* ── TOAST ─────────────────────────────────────────────── */
 function toast(msg, dur=2800){
@@ -203,20 +319,22 @@ function buildApp(){
       <button class="pill" data-f="bot">Bots</button>
     </div>
     <div class="chat-list" id="chatList"><div class="msg-loading"><div class="spin2"></div> Loading chats…</div></div>
-    <nav class="sb-nav" aria-label="Main navigation">
-      <button class="sb-nav-btn on" data-nav="chats" id="navChats" aria-label="Chats" aria-current="page">
-        ${IC.chat}<span>Chats</span>
-      </button>
-      <button class="sb-nav-btn" data-nav="contacts" id="navContacts" aria-label="Contacts" aria-current="false">
-        ${IC.people}<span>Contacts</span>
-      </button>
-      <button class="sb-nav-btn" data-nav="settings" id="navSettings" aria-label="Settings" aria-current="false">
-        ${IC.settings}<span>Settings</span>
-      </button>
-      <button class="sb-nav-btn" data-nav="profile" id="navProfile" aria-label="Profile" aria-current="false">
-        ${IC.person}<span>Profile</span>
-      </button>
-    </nav>
+    <div class="sb-nav-wrap">
+      <nav class="sb-nav" aria-label="Main navigation">
+        <button class="sb-nav-btn on" data-nav="chats" id="navChats" aria-label="Chats" aria-current="page">
+          ${IC.chat}<span data-i18n="nav_chats">Chats</span>
+        </button>
+        <button class="sb-nav-btn" data-nav="contacts" id="navContacts" aria-label="Contacts" aria-current="false">
+          ${IC.people}<span data-i18n="nav_contacts">Contacts</span>
+        </button>
+        <button class="sb-nav-btn" data-nav="settings" id="navSettings" aria-label="Settings" aria-current="false">
+          ${IC.settings}<span data-i18n="nav_settings">Settings</span>
+        </button>
+        <button class="sb-nav-btn" data-nav="profile" id="navProfile" aria-label="Profile" aria-current="false">
+          ${IC.person}<span data-i18n="nav_profile">Profile</span>
+        </button>
+      </nav>
+    </div>
   </aside>
 
   <main class="ca" id="ca">
@@ -282,30 +400,30 @@ function buildApp(){
   </div>
   <div class="sheet-body">
     <button class="menu-item" onclick="openRp('settings');closeDrawer()">
-      <span class="mi-icon">${IC.settings}</span><div class="mi-body"><div class="mi-title">Settings</div></div>
+      <span class="mi-icon">${IC.settings}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_settings">Settings</div></div>
     </button>
     <button class="menu-item" onclick="openRp('sessions');closeDrawer()">
-      <span class="mi-icon">${IC.phone}</span><div class="mi-body"><div class="mi-title">Active Sessions</div></div>
+      <span class="mi-icon">${IC.phone}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_sessions">Active Sessions</div></div>
     </button>
     <button class="menu-item" onclick="openRp('contacts');closeDrawer()">
-      <span class="mi-icon">${IC.people}</span><div class="mi-body"><div class="mi-title">Contacts</div></div>
+      <span class="mi-icon">${IC.people}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_contacts">Contacts</div></div>
     </button>
     <button class="menu-item" onclick="openRp('premium');closeDrawer()">
-      <span class="mi-icon gold">${IC.star}</span><div class="mi-body"><div class="mi-title">Zgram Premium</div><div class="mi-sub">Exclusive features</div></div>
+      <span class="mi-icon gold">${IC.star}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_premium">Zgram Premium</div><div class="mi-sub" data-i18n="drawer_premium_sub">Exclusive features</div></div>
     </button>
     <button class="menu-item" onclick="openRp('backup');closeDrawer()">
-      <span class="mi-icon green">${IC.download}</span><div class="mi-body"><div class="mi-title">Backup & Export</div></div>
+      <span class="mi-icon green">${IC.download}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_backup">Backup & Export</div></div>
     </button>
     <div class="divider-thick"></div>
     <button class="menu-item" onclick="openRp('appearance');closeDrawer()">
-      <span class="mi-icon orange">${IC.palette}</span><div class="mi-body"><div class="mi-title">Appearance</div></div>
+      <span class="mi-icon orange">${IC.palette}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_appearance">Appearance</div></div>
     </button>
     <button class="menu-item" onclick="openRp('notifications');closeDrawer()">
-      <span class="mi-icon">${IC.bell}</span><div class="mi-body"><div class="mi-title">Notifications</div></div>
+      <span class="mi-icon">${IC.bell}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_notifications">Notifications</div></div>
     </button>
     <div class="divider-thick"></div>
     <button class="menu-item danger" onclick="doLogout()">
-      <span class="mi-icon red">${IC.logout}</span><div class="mi-body"><div class="mi-title">Log Out</div></div>
+      <span class="mi-icon red">${IC.logout}</span><div class="mi-body"><div class="mi-title" data-i18n="drawer_logout">Log Out</div></div>
     </button>
   </div>
 </div>
@@ -328,6 +446,7 @@ function buildApp(){
 <div class="toast" id="toast"></div>`;
 
   applyWallpaper(S.wallpaper);
+  applyI18n();
   bindEvents();
 }
 
@@ -347,8 +466,8 @@ async function initApp(){
   }
   if(S.user){
     const name=[S.user.firstName,S.user.lastName].filter(Boolean).join(' ');
-    $('drawerAv').textContent=initials(name);
-    $('drawerAv').style.background=aColor(name);
+    $('drawerAv').innerHTML=avatarBlock(S.user.id, name);
+    hydrateAvatars($('drawerAv'));
     $('drawerName').textContent=name||'Unknown';
     $('drawerUser').textContent=S.user.username?'@'+S.user.username:S.user.phone||'';
   }
@@ -372,15 +491,14 @@ function renderDialogs(filter=S.filter, search=S.search){
     return;
   }
   list.innerHTML=chats.map(ch=>{
-    const col=aColor(ch.name),av=initials(ch.name);
-    const typeIco=ch.type==='channel'?'<span style="font-size:11px;color:var(--text3);margin-right:2px">📢</span>':ch.type==='group'?'<span style="font-size:11px;color:var(--text3);margin-right:2px">👥</span>':ch.type==='bot'?'<span style="font-size:11px;color:var(--text3);margin-right:2px">🤖</span>':'';
+    const typeIco=ch.type==='channel'?IC_INLINE.channel:ch.type==='group'?IC_INLINE.group:ch.type==='bot'?IC_INLINE.bot:'';
     const badge=ch.unreadCount?`<span class="badge${ch.muted?' muted':''}">${ch.unreadCount>99?'99+':ch.unreadCount}</span>`:'';
     const pin=ch.pinned?`<span style="color:var(--text3)" title="Pinned">${IC.pin}</span>`:'';
     const tick=ch.lastOut?`<span class="ci-tick${ch.read?' read':''}">✓✓</span>`:'';
     const timeClass=ch.unreadCount?'ci-time unread':'ci-time';
     const isActive=S.activeChat===ch.id;
     return `<div class="ci${isActive?' active':''}" data-id="${ch.id}" onclick="openChat('${ch.id}')" oncontextmenu="chatCtxMenu(event,'${ch.id}')">
-      <div class="ci-av" style="background:${col}">${av}${ch.online?'<div class="online-dot"></div>':''}</div>
+      <div class="ci-av">${avatarBlock(ch.id, ch.name)}${ch.online?'<div class="online-dot"></div>':''}</div>
       <div class="ci-body">
         <div class="ci-top">
           <span class="ci-name">${typeIco}${esc(ch.name)}</span>
@@ -393,6 +511,7 @@ function renderDialogs(filter=S.filter, search=S.search){
       </div>
     </div>`;
   }).join('');
+  hydrateAvatars(list);
 }
 
 /* ════════════════════════════════════════════════════════
@@ -403,9 +522,10 @@ async function openChat(chatId){
   const chat=S.dialogs.find(c=>c.id===chatId); if(!chat) return;
   S.activeChatObj=chat;
   chat.unreadCount=0; renderDialogs();
-  const col=aColor(chat.name),av=$('chatHdrAv');
-  av.style.background=col; av.textContent=initials(chat.name);
+  const av=$('chatHdrAv');
   av.style.fontSize='14px'; av.style.fontWeight='700'; av.style.color='#fff';
+  av.innerHTML=avatarBlock(chat.id, chat.name);
+  hydrateAvatars(av);
   $('chatHdrName').textContent=chat.name;
   $('chatHdrSub').textContent=chat.type==='channel'?'channel':chat.type==='group'?'group chat':chat.type==='bot'?'bot':'last seen recently';
   $('emptyState').style.display='none';
@@ -450,7 +570,7 @@ function appendMsgEl(msg, isGroup, isConsec=false, scroll=true){
   row.dataset.id=msg.id;
   let avHtml='';
   if(!msg.out&&isGroup){
-    if(!isConsec&&msg.senderName){const c=aColor(msg.senderName);avHtml=`<div class="msg-av" style="background:${c}">${initials(msg.senderName)}</div>`;}
+    if(!isConsec&&msg.senderName){avHtml=`<div class="msg-av">${avatarBlock(msg.senderId||msg.senderName, msg.senderName)}</div>`;}
     else avHtml='<div class="msg-av invisible"></div>';
   }
   let senderHtml='';
@@ -482,6 +602,7 @@ function appendMsgEl(msg, isGroup, isConsec=false, scroll=true){
     </div>`;
   row.addEventListener('contextmenu', e=>msgCtxMenu(e,msg));
   area.appendChild(row);
+  hydrateAvatars(row);
   if(scroll) area.scrollTop=area.scrollHeight;
 }
 function scrollToMsg(id){
@@ -680,6 +801,9 @@ function openRp(page){
     info:()=>renderChatInfo(),settings:()=>renderSettings(),appearance:()=>renderAppearance(),
     notifications:()=>renderNotifications(),premium:()=>renderPremium(),sessions:()=>renderSessions(),
     contacts:()=>renderContacts(),backup:()=>renderBackup(),profile:()=>renderProfile(),
+    editProfile:()=>renderEditProfile(),privacy:()=>renderPrivacy(),blocked:()=>renderBlocked(),
+    dataStorage:()=>renderDataStorage(),folders:()=>renderFolders(),powerSaving:()=>renderPowerSaving(),
+    language:()=>renderLanguage(),
   };
   if(pages[page]) pages[page](); else renderSettings();
 }
@@ -688,12 +812,11 @@ function openRp(page){
 function renderChatInfo(){
   const chat=S.activeChatObj; if(!chat){renderSettings();return;}
   $('rpTitle').textContent='Info';
-  const col=aColor(chat.name);
   $('rpBody').innerHTML=`
     <div class="prof-cover">
       <div class="prof-cover-overlay"></div>
       <div class="prof-cover-info">
-        <div class="prof-av" style="background:${col}">${initials(chat.name)}</div>
+        <div class="prof-av">${avatarBlock(chat.id, chat.name)}</div>
         <div class="prof-names"><div class="pn">${esc(chat.name)}</div><div class="pu">${chat.type}</div></div>
       </div>
     </div>
@@ -715,17 +838,18 @@ function renderChatInfo(){
         <label class="tog"><input type="checkbox" ${!chat.muted?'checked':''} onchange="toggleMute('${chat.id}')"><div class="tog-track"></div><div class="tog-thumb"></div></label>
       </div>
     </div>`;
+  hydrateAvatars($('rpBody'));
 }
 
 /* ── SETTINGS ──────────────────────────────────────────── */
 function renderSettings(){
-  const u=S.user||{},name=[u.firstName,u.lastName].filter(Boolean).join(' ')||'Unknown',col=aColor(name);
-  $('rpTitle').textContent='Settings';
+  const u=S.user||{},name=[u.firstName,u.lastName].filter(Boolean).join(' ')||'Unknown';
+  $('rpTitle').textContent=t('settings_title');
   $('rpBody').innerHTML=`
     <div class="prof-cover" onclick="openRp('profile')" style="cursor:pointer">
       <div class="prof-cover-overlay"></div>
       <div class="prof-cover-info">
-        <div class="prof-av" style="background:${col}">${initials(name)}</div>
+        <div class="prof-av">${avatarBlock(u.id, name)}</div>
         <div class="prof-names">
           <div class="pn">${esc(name)}</div>
           <div class="pu">${u.username?'@'+u.username:''}</div>
@@ -734,6 +858,9 @@ function renderSettings(){
       </div>
     </div>
     <div class="info-section">
+      <button class="menu-item" onclick="openRp('editProfile')">
+        <span class="mi-icon">${IC.edit}</span><div class="mi-body"><div class="mi-title">${t('settings_edit_profile')}</div><div class="mi-sub">${t('settings_edit_profile_sub')}</div></div><span class="mi-arrow">›</span>
+      </button>
       <div class="info-row">
         <span class="info-icon">${IC.id}</span>
         <div class="info-info"><div class="info-val">${u.id||'—'}</div><div class="info-lbl">User ID</div></div>
@@ -746,37 +873,53 @@ function renderSettings(){
     </div>
     <div class="info-section">
       <button class="menu-item" onclick="openRp('notifications')">
-        <span class="mi-icon">${IC.bell}</span><div class="mi-body"><div class="mi-title">Notifications & Sounds</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon">${IC.bell}</span><div class="mi-body"><div class="mi-title">${t('settings_notifications')}</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="openRp('privacy')">
+        <span class="mi-icon red">${IC.key}</span><div class="mi-body"><div class="mi-title">${t('settings_privacy')}</div><div class="mi-sub">${t('settings_privacy_sub')}</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="openRp('dataStorage')">
+        <span class="mi-icon green">${IC.archive}</span><div class="mi-body"><div class="mi-title">${t('settings_data')}</div><div class="mi-sub">${t('settings_data_sub')}</div></div><span class="mi-arrow">›</span>
       </button>
       <button class="menu-item" onclick="openRp('appearance')">
-        <span class="mi-icon orange">${IC.palette}</span><div class="mi-body"><div class="mi-title">Appearance</div><div class="mi-sub">Themes, wallpaper, font size</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon orange">${IC.palette}</span><div class="mi-body"><div class="mi-title">${t('settings_appearance')}</div><div class="mi-sub">${t('settings_appearance_sub')}</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="openRp('folders')">
+        <span class="mi-icon">${IC.archive}</span><div class="mi-body"><div class="mi-title">${t('settings_folders')}</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="openRp('powerSaving')">
+        <span class="mi-icon">${IC.bell}</span><div class="mi-body"><div class="mi-title">${t('settings_power')}</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="openRp('language')">
+        <span class="mi-icon">${IC.chat}</span><div class="mi-body"><div class="mi-title">${t('settings_language')}</div><div class="mi-sub">${S.lang==='fa'?'فارسی':'English'}</div></div><span class="mi-arrow">›</span>
       </button>
       <button class="menu-item" onclick="openRp('sessions')">
-        <span class="mi-icon">${IC.phone}</span><div class="mi-body"><div class="mi-title">Active Sessions</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon">${IC.phone}</span><div class="mi-body"><div class="mi-title">${t('settings_devices')}</div><div class="mi-sub">${t('settings_devices_sub')}</div></div><span class="mi-arrow">›</span>
       </button>
       <button class="menu-item" onclick="openRp('contacts')">
-        <span class="mi-icon">${IC.people}</span><div class="mi-body"><div class="mi-title">Contacts</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon">${IC.people}</span><div class="mi-body"><div class="mi-title">${t('settings_contacts')}</div></div><span class="mi-arrow">›</span>
       </button>
     </div>
     <div class="info-section">
       <button class="menu-item" onclick="openRp('premium')">
-        <span class="mi-icon gold">${IC.star}</span><div class="mi-body"><div class="mi-title">Zgram Premium</div><div class="mi-sub">${S.premium?'Active — all features unlocked':'Unlock exclusive features'}</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon gold">${IC.star}</span><div class="mi-body"><div class="mi-title">${t('settings_premium')}</div><div class="mi-sub">${S.premium?'Active — all features unlocked':'Unlock exclusive features'}</div></div><span class="mi-arrow">›</span>
       </button>
       <button class="menu-item" onclick="openRp('backup')">
-        <span class="mi-icon green">${IC.download}</span><div class="mi-body"><div class="mi-title">Backup & Export</div><div class="mi-sub">Chats, contacts, media</div></div><span class="mi-arrow">›</span>
+        <span class="mi-icon green">${IC.download}</span><div class="mi-body"><div class="mi-title">${t('settings_backup')}</div><div class="mi-sub">${t('settings_backup_sub')}</div></div><span class="mi-arrow">›</span>
       </button>
     </div>
     <div class="info-section">
       <button class="menu-item" onclick="copySession()">
-        <span class="mi-icon">${IC.copy}</span><div class="mi-body"><div class="mi-title">Copy Session String</div><div class="mi-sub">Save for later use</div></div>
+        <span class="mi-icon">${IC.copy}</span><div class="mi-body"><div class="mi-title">${t('settings_copy_session')}</div><div class="mi-sub">Save for later use</div></div>
       </button>
       <button class="menu-item danger" onclick="doLogout()">
-        <span class="mi-icon red">${IC.logout}</span><div class="mi-body"><div class="mi-title">Log Out</div></div>
+        <span class="mi-icon red">${IC.logout}</span><div class="mi-body"><div class="mi-title">${t('settings_logout')}</div></div>
       </button>
     </div>
     <div style="padding:16px;text-align:center;color:var(--text3);font-size:12px">
       Zgram v3.2.1 · <a href="https://t.me/zanshin_channel" target="_blank" style="color:var(--blue);text-decoration:none">t.me/zanshin_channel</a>
     </div>`;
+  hydrateAvatars($('rpBody'));
 }
 
 /* ── PROFILE ───────────────────────────────────────────── */
@@ -791,12 +934,13 @@ function renderProfile(){
         <div class="profile-hero-orb profile-hero-orb-a"></div>
         <div class="profile-hero-orb profile-hero-orb-b"></div>
         <div class="profile-hero-topline">
+          <button class="profile-hero-settings" type="button" onclick="openRp('editProfile')" aria-label="Edit profile">${IC.edit}</button>
           <span class="profile-online"><i></i> Account</span>
           <button class="profile-hero-settings" type="button" onclick="openRp('settings')" aria-label="Settings">${IC.settings}</button>
         </div>
         <div class="profile-hero-content">
           <div class="profile-avatar-wrap">
-            <div class="profile-hero-avatar" style="background:${aColor(name)}">${initials(name)}</div>
+            <div class="profile-hero-avatar">${avatarBlock(u.id, name)}</div>
             <span class="profile-avatar-online" title="Connected"></span>
           </div>
           <div class="profile-hero-name">${esc(name)}</div>
@@ -860,6 +1004,7 @@ function renderProfile(){
       </section>
       <div class="profile-credit"><a href="https://t.me/zanshin_channel" target="_blank" rel="noopener">t.me/zanshin_channel</a></div>
     </div>`;
+  hydrateAvatars($('rpBody'));
 }
 
 /* ── APPEARANCE ─────────────────────────────────────────── */
@@ -921,6 +1066,231 @@ function uploadWallpaper(input){
   reader.onload=e=>{try{setWallpaper(e.target.result);toast('Custom wallpaper set');}catch(_){toast('Could not save this wallpaper');}};
   reader.onerror=()=>toast('Could not read this image');
   reader.readAsDataURL(file);
+}
+
+/* ── LANGUAGE ──────────────────────────────────────────── */
+function renderLanguage(){
+  $('rpTitle').textContent=t('settings_language');
+  const langs=[{id:'en',label:'English',native:'English'},{id:'fa',label:'Persian',native:'فارسی'}];
+  $('rpBody').innerHTML=`
+    <div style="padding:14px 16px;color:var(--text2);font-size:13px;line-height:1.6">
+      Choose the interface language. Chat messages always show in the language they were written in.
+    </div>
+    <div class="info-section">
+      ${langs.map(l=>`
+        <button class="menu-item" onclick="setLanguage('${l.id}');renderLanguage()">
+          <span class="mi-icon">${S.lang===l.id?IC.mark:'🌐'}</span>
+          <div class="mi-body"><div class="mi-title">${l.native}</div><div class="mi-sub">${l.label}</div></div>
+          ${S.lang===l.id?`<span style="color:var(--blue)">${IC.mark}</span>`:''}
+        </button>`).join('')}
+    </div>`;
+}
+
+/* ── POWER SAVING ─────────────────────────────────────────── */
+function renderPowerSaving(){
+  $('rpTitle').textContent=t('settings_power');
+  $('rpBody').innerHTML=`
+    <div style="padding:14px 16px;color:var(--text2);font-size:13px;line-height:1.6">
+      Reduce animations and visual effects to improve performance on slower devices or connections.
+    </div>
+    <div class="info-section">
+      <div class="tog-row">
+        <span class="tog-icon">${IC.bell}</span>
+        <div class="tog-info"><div class="tog-title">Power Saving Mode</div><div class="tog-sub">Disable transitions and blur effects</div></div>
+        <label class="tog"><input type="checkbox" id="powerTog" ${S.powerSaving?'checked':''}><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </div>
+    </div>`;
+  $('powerTog').addEventListener('change', e=>{
+    S.powerSaving=e.target.checked;
+    if(S.powerSaving) document.documentElement.setAttribute('data-power-saving','');
+    else document.documentElement.removeAttribute('data-power-saving');
+    savePrefs(); toast(S.powerSaving?'Power saving on':'Power saving off');
+  });
+}
+
+/* ── EDIT PROFILE ─────────────────────────────────────────── */
+function renderEditProfile(){
+  const u=S.user||{};
+  $('rpTitle').textContent=t('settings_edit_profile');
+  $('rpBody').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;padding:24px 16px 8px">
+      <div style="position:relative;width:96px;height:96px">
+        <div id="editAvPreview" style="width:96px;height:96px;border-radius:50%;overflow:hidden">${avatarBlock(u.id,[u.firstName,u.lastName].filter(Boolean).join(' '))}</div>
+        <button onclick="$('editAvInput').click()" style="position:absolute;bottom:0;right:0;width:32px;height:32px;border-radius:50%;background:var(--blue);border:2px solid var(--bg);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">${IC.camera}</button>
+        <input type="file" id="editAvInput" accept="image/*" style="display:none" onchange="uploadProfilePhoto(this)"/>
+      </div>
+      <div style="font-size:12.5px;color:var(--text3);margin-top:10px">Tap the camera to change your photo</div>
+    </div>
+    <div class="info-section">
+      <div style="padding:12px 16px 4px"><label class="lbl">First name</label><input id="editFirstName" class="inp" value="${esc(u.firstName||'')}"/></div>
+      <div style="padding:12px 16px 4px"><label class="lbl">Last name</label><input id="editLastName" class="inp" value="${esc(u.lastName||'')}"/></div>
+      <div style="padding:12px 16px 4px"><label class="lbl">Bio</label><textarea id="editAbout" class="inp" rows="3" placeholder="A few words about you">${esc(u.about||'')}</textarea></div>
+    </div>
+    <div style="padding:16px">
+      <button class="btn btn-blue" style="margin-top:0" onclick="saveProfileEdits()">${t('btn_save')}</button>
+    </div>
+    <div id="editStatus" style="padding:0 16px 16px;font-size:13px;color:var(--text2)"></div>`;
+  hydrateAvatars($('editAvPreview'));
+}
+async function saveProfileEdits(){
+  const firstName=$('editFirstName').value.trim(),lastName=$('editLastName').value.trim(),about=$('editAbout').value.trim();
+  const status=$('editStatus'); status.textContent='Saving…'; status.style.color='var(--text2)';
+  const res=await api('profile/update',{firstName,lastName,about});
+  if(res.error){ status.textContent='⚠️ '+res.error; status.style.color='var(--red)'; return; }
+  S.user=res.user; localStorage.setItem('tg_user',JSON.stringify(S.user));
+  status.textContent='Saved!'; status.style.color='var(--green)';
+  toast('Profile updated');
+}
+async function uploadProfilePhoto(input){
+  const file=input.files?.[0]; if(!file) return;
+  if(!file.type?.startsWith('image/')){toast('Please choose an image file');input.value='';return;}
+  if(file.size>5*1024*1024){toast('Choose an image smaller than 5 MB');input.value='';return;}
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const base64=e.target.result.split(',')[1];
+    toast('Uploading photo…');
+    const res=await api('profile/photo',{fileBase64:base64});
+    if(res.error){ toast('⚠️ '+res.error); return; }
+    if(S.user?.id) S.avatarCache.delete(S.user.id);
+    toast('Profile photo updated');
+    renderEditProfile();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── PRIVACY & SECURITY ──────────────────────────────────── */
+async function renderPrivacy(){
+  $('rpTitle').textContent=t('settings_privacy');
+  $('rpBody').innerHTML='<div class="msg-loading"><div class="spin2"></div> Loading privacy settings…</div>';
+  const res=await api('privacy/get');
+  if(res.error){
+    $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--red);font-size:13.5px">${esc(res.error)}</div>`;
+    return;
+  }
+  S.privacy=res.privacy||{};
+  const opt=(key,label,sub)=>{
+    const cur=S.privacy[key]||'everyone';
+    const labels={everyone:'Everyone',contacts:'My Contacts',nobody:'Nobody'};
+    return `
+    <div class="info-row" onclick="cyclePrivacy('${key}')" style="cursor:pointer">
+      <span class="info-icon">${IC.key}</span>
+      <div class="info-info"><div class="info-val">${label}</div><div class="info-lbl">${sub} — ${labels[cur]||cur}</div></div>
+      <span class="info-action">${IC.edit}</span>
+    </div>`;
+  };
+  $('rpBody').innerHTML=`
+    <div class="section-hdr" style="padding-top:14px">Privacy</div>
+    <div class="info-section">
+      ${opt('lastSeen','Last Seen & Online','Who can see your last seen time')}
+      ${opt('profilePhoto','Profile Photo','Who can see your profile photo')}
+      ${opt('forwards','Forwarded Messages','Who sees you as the source')}
+      ${opt('calls','Calls','Who can call you')}
+      ${opt('about','Bio','Who can see your bio')}
+    </div>
+    <div class="section-hdr">Security</div>
+    <div class="info-section">
+      <button class="menu-item" onclick="openRp('blocked')">
+        <span class="mi-icon red">${IC.close}</span><div class="mi-body"><div class="mi-title">Blocked Users</div><div class="mi-sub">${S.blocked.length||''} blocked</div></div><span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" onclick="toast('Open the official Telegram app to change your password — Zgram does not handle Two-Step Verification for safety reasons')">
+        <span class="mi-icon">${IC.key}</span><div class="mi-body"><div class="mi-title">Two-Step Verification</div><div class="mi-sub">Manage in the official Telegram app</div></div>
+      </button>
+      <button class="menu-item" onclick="openRp('sessions')">
+        <span class="mi-icon">${IC.phone}</span><div class="mi-body"><div class="mi-title">Active Sessions</div></div><span class="mi-arrow">›</span>
+      </button>
+    </div>
+    <div style="padding:0 16px 16px;font-size:12.5px;color:var(--text3);line-height:1.6">
+      These settings change your real Telegram account privacy and apply everywhere, including the official app.
+    </div>`;
+}
+async function cyclePrivacy(key){
+  const order=['everyone','contacts','nobody'];
+  const cur=S.privacy?.[key]||'everyone';
+  const next=order[(order.indexOf(cur)+1)%order.length];
+  toast('Updating…');
+  const res=await api('privacy/set',{key,value:next});
+  if(res.error){ toast('⚠️ '+res.error); return; }
+  S.privacy[key]=next; renderPrivacy();
+}
+async function renderBlocked(){
+  $('rpTitle').textContent='Blocked Users';
+  $('rpBody').innerHTML='<div class="msg-loading"><div class="spin2"></div> Loading…</div>';
+  const res=await api('blocked');
+  if(res.error){ $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--red);font-size:13.5px">${esc(res.error)}</div>`; return; }
+  S.blocked=res.blocked||[];
+  if(!S.blocked.length){ $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--text3);font-size:14px">No blocked users</div>`; return; }
+  $('rpBody').innerHTML=S.blocked.map(u=>{
+    const name=[u.firstName,u.lastName].filter(Boolean).join(' ')||u.username||'Unknown';
+    return `<div class="contact-item">
+      <div class="contact-av">${avatarBlock(u.id,name)}</div>
+      <div class="contact-info"><div class="contact-name">${esc(name)}</div><div class="contact-phone">${u.username?'@'+u.username:''}</div></div>
+      <button onclick="unblockUser('${u.id}')" style="background:var(--blue-light);color:var(--blue);border:none;padding:6px 14px;border-radius:14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600">Unblock</button>
+    </div>`;
+  }).join('');
+  hydrateAvatars($('rpBody'));
+}
+async function unblockUser(id){
+  const res=await api('blocked/toggle',{peerId:id,block:false});
+  if(res.error){ toast('⚠️ '+res.error); return; }
+  toast('Unblocked'); renderBlocked();
+}
+
+/* ── DATA AND STORAGE ─────────────────────────────────────── */
+function renderDataStorage(){
+  $('rpTitle').textContent=t('settings_data');
+  const counts={user:0,group:0,channel:0,bot:0};
+  S.dialogs.forEach(d=>{ if(counts[d.type]!==undefined) counts[d.type]++; });
+  $('rpBody').innerHTML=`
+    <div class="section-hdr" style="padding-top:14px">Storage Overview</div>
+    <div class="info-section">
+      <div class="info-row"><span class="info-icon">${IC.person}</span><div class="info-info"><div class="info-val">${counts.user}</div><div class="info-lbl">Private chats</div></div></div>
+      <div class="info-row"><span class="info-icon">${IC.people}</span><div class="info-info"><div class="info-val">${counts.group}</div><div class="info-lbl">Groups</div></div></div>
+      <div class="info-row"><span class="info-icon">${IC.forward}</span><div class="info-info"><div class="info-val">${counts.channel}</div><div class="info-lbl">Channels</div></div></div>
+      <div class="info-row"><span class="info-icon">${IC.chat}</span><div class="info-info"><div class="info-val">${counts.bot}</div><div class="info-lbl">Bots</div></div></div>
+    </div>
+    <div class="section-hdr">Auto-Download Media</div>
+    <div style="padding:4px 16px 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:14px;color:var(--text)">Maximum file size</span>
+        <span style="font-size:14px;color:var(--blue);font-weight:600" id="autoDlLabel">${S.autoDownloadMaxMB} MB</span>
+      </div>
+      <input type="range" min="1" max="100" step="1" value="${S.autoDownloadMaxMB}" id="autoDlSlider" style="width:100%;accent-color:var(--blue)"/>
+      <div style="font-size:12.5px;color:var(--text3);margin-top:6px">Media larger than this is skipped during automatic downloads and backups unless you choose otherwise.</div>
+    </div>
+    <div class="info-section">
+      <div class="tog-row">
+        <span class="tog-icon">${IC.photo}</span>
+        <div class="tog-info"><div class="tog-title">Download photos automatically</div></div>
+        <label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </div>
+      <div class="tog-row">
+        <span class="tog-icon">${IC.video}</span>
+        <div class="tog-info"><div class="tog-title">Download videos on Wi-Fi only</div></div>
+        <label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </div>
+    </div>`;
+  $('autoDlSlider').addEventListener('input', e=>{
+    S.autoDownloadMaxMB=parseInt(e.target.value,10); $('autoDlLabel').textContent=S.autoDownloadMaxMB+' MB'; savePrefs();
+  });
+}
+
+/* ── CHAT FOLDERS ─────────────────────────────────────────── */
+async function renderFolders(){
+  $('rpTitle').textContent=t('settings_folders');
+  $('rpBody').innerHTML='<div class="msg-loading"><div class="spin2"></div> Loading folders…</div>';
+  const res=await api('folders');
+  if(res.error){ $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--red);font-size:13.5px">${esc(res.error)}</div>`; return; }
+  const folders=res.folders||[];
+  if(!folders.length){
+    $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--text3);font-size:14px">No custom folders yet.<br><span style="font-size:12.5px">Create folders in the official Telegram app — they'll show up here.</span></div>`;
+    return;
+  }
+  $('rpBody').innerHTML=`<div style="padding:12px 16px 6px;font-size:13px;color:var(--text2)">Your real chat folders, synced from Telegram.</div>` +
+    folders.map(f=>`
+      <div class="info-row">
+        <span class="info-icon" style="font-size:18px">${f.emoji}</span>
+        <div class="info-info"><div class="info-val">${esc(f.title)}</div><div class="info-lbl">${f.includedCount} chats${f.pinnedCount?` · ${f.pinnedCount} pinned`:''}</div></div>
+      </div>`).join('');
 }
 
 /* ── NOTIFICATIONS ──────────────────────────────────────── */
@@ -1054,12 +1424,41 @@ async function renderSessions(){
       <div style="padding:20px 16px;color:var(--text3);font-size:13.5px;text-align:center">
         No other active sessions.
       </div>`}
+    <div class="section-hdr">Export</div>
+    <div style="padding:0 16px 10px;display:flex;gap:8px">
+      <button onclick="copySessionsAsText()" style="flex:1;padding:11px;background:var(--bg2);color:var(--text);border:1.5px solid var(--border);border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">${IC.copy} Copy as Text</button>
+      <button onclick="downloadSessionsFile()" style="flex:1;padding:11px;background:var(--bg2);color:var(--text);border:1.5px solid var(--border);border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">${IC.download} Download File</button>
+    </div>
     ${others.length ? `
-    <div style="padding:16px">
+    <div style="padding:6px 16px 16px">
       <button onclick="terminateAllSessions()" style="width:100%;padding:12px;background:var(--red);color:#fff;border:none;border-radius:11px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit">
         Terminate All Other Sessions
       </button>
     </div>` : ''}`;
+}
+function formatSessionsAsText(){
+  const lines=[`Zgram — Active Sessions Export`,`Exported: ${new Date().toLocaleString()}`,``];
+  S.sessions.forEach((s,i)=>{
+    lines.push(`${i+1}. ${s.appName||'Unknown app'} ${s.appVersion||''}${s.current?' (Current session)':''}`);
+    lines.push(`   Device: ${s.deviceModel||'—'} · ${s.platform||''} ${s.systemVersion||''}`);
+    lines.push(`   Location: ${s.country||'—'}${s.ip?' · '+s.ip:''}`);
+    lines.push(`   Last active: ${s.dateActive?new Date(s.dateActive*1000).toLocaleString():'—'}`);
+    lines.push(`   Created: ${s.dateCreated?new Date(s.dateCreated*1000).toLocaleString():'—'}`);
+    lines.push('');
+  });
+  lines.push('Generated by Zgram · t.me/zanshin_channel');
+  return lines.join('\n');
+}
+function copySessionsAsText(){
+  if(!S.sessions.length){ toast('No sessions loaded'); return; }
+  navigator.clipboard.writeText(formatSessionsAsText()).then(()=>toast('Sessions copied as text')).catch(()=>toast('Copy failed'));
+}
+function downloadSessionsFile(){
+  if(!S.sessions.length){ toast('No sessions loaded'); return; }
+  const text=formatSessionsAsText();
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download=`zgram-sessions-${new Date().toISOString().slice(0,10)}.txt`; a.click(); URL.revokeObjectURL(url);
+  toast('Sessions file downloaded');
 }
 async function terminateSession(hash){
   if(!confirm('Terminate this session? The device will be logged out immediately.')) return;
@@ -1096,7 +1495,7 @@ async function renderContacts(){
     const first=(c.name||'?')[0].toUpperCase();
     if(first!==lastLetter){lastLetter=first;html+=`<div class="sb-section-hdr">${first}</div>`;}
     html+=`<div class="contact-item" onclick="openChat('${c.id}');$('rp').classList.remove('open')">
-      <div class="contact-av" style="background:${aColor(c.name)}">${initials(c.name)}</div>
+      <div class="contact-av">${avatarBlock(c.id, c.name)}</div>
       <div class="contact-info">
         <div class="contact-name">${esc(c.name)}</div>
         <div class="contact-phone">${c.phone?'+'+c.phone:c.username?'@'+c.username:'Telegram'}</div>
@@ -1105,30 +1504,61 @@ async function renderContacts(){
   }
   html+='</div>';
   $('rpBody').innerHTML=html;
+  hydrateAvatars($('rpBody'));
 }
 function filterContacts(q){
   const list=$('contactsList');if(!list)return;
   list.querySelectorAll('.contact-item').forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});
 }
 
-/* ── BACKUP ──────────────────────────────────────────────── */
+/* ── BACKUP ─ categorized by chat type, with real media & device export ── */
+const BACKUP_CATS=[
+  {key:'user',    label:'Private Chats', icon:IC.person},
+  {key:'group',   label:'Groups',        icon:IC.people},
+  {key:'channel', label:'Channels',      icon:IC.forward},
+  {key:'bot',     label:'Bots',          icon:IC.chat},
+];
 function renderBackup(){
   $('rpTitle').textContent='Backup & Export';
-  const chatOptions=S.dialogs.map(d=>`
-    <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-radius:8px;transition:background .15s;user-select:none" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-      <input type="checkbox" value="${d.id}" class="backup-chat-chk" style="width:16px;height:16px;cursor:pointer;accent-color:var(--blue)"/>
-      <span style="font-size:14px">${d.type==='channel'?'📢':d.type==='group'?'👥':d.type==='bot'?'🤖':'💬'} ${esc(d.name)}</span>
-    </label>`).join('');
+  window._msgLimit = window._msgLimit ?? 100;
+  window._bkMediaMB = window._bkMediaMB ?? S.autoDownloadMaxMB ?? 10;
+
+  const sections=BACKUP_CATS.map(cat=>{
+    const items=S.dialogs.filter(d=>d.type===cat.key);
+    if(!items.length) return '';
+    return `
+    <div class="backup-cat" data-cat="${cat.key}" style="border-bottom:1px solid var(--border)">
+      <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;background:var(--bg2)">
+        <input type="checkbox" class="backup-cat-all" data-cat="${cat.key}" style="width:17px;height:17px;cursor:pointer;accent-color:var(--blue)" onchange="toggleBackupCategory('${cat.key}',this.checked)"/>
+        <span class="backup-cat-icon" style="color:var(--blue);display:flex;width:20px;height:20px;flex-shrink:0">${cat.icon}</span>
+        <span style="flex:1;font-size:14.5px;font-weight:600;color:var(--text)">${cat.label}</span>
+        <span style="font-size:12.5px;color:var(--text3)">${items.length}</span>
+      </label>
+      <div style="max-height:180px;overflow-y:auto">
+        ${items.map(d=>`
+          <label style="display:flex;align-items:center;gap:10px;padding:8px 16px 8px 40px;cursor:pointer" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background=''">
+            <input type="checkbox" value="${d.id}" class="backup-chat-chk" data-cat="${cat.key}" style="width:16px;height:16px;cursor:pointer;accent-color:var(--blue)"/>
+            <span style="font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.name)}</span>
+          </label>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
   $('rpBody').innerHTML=`
     <div style="padding:14px 16px;color:var(--text2);font-size:13.5px;line-height:1.6">
-      Export your chats, contacts, and media as a beautiful HTML file you can open in any browser.
+      Export your chats, contacts, media, and devices as a beautiful HTML file that looks just like the real app — open it anytime, even offline.
     </div>
     <div class="section-hdr">What to Export</div>
     <div class="info-section">
       <label class="tog-row" style="cursor:pointer">
         <span class="tog-icon">${IC.chat}</span>
-        <div class="tog-info"><div class="tog-title">Messages</div><div class="tog-sub">All chat messages</div></div>
+        <div class="tog-info"><div class="tog-title">Messages</div><div class="tog-sub">Full conversations, exactly as shown in the app</div></div>
         <label class="tog"><input type="checkbox" id="bkMsgs" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </label>
+      <label class="tog-row" style="cursor:pointer">
+        <span class="tog-icon">${IC.photo}</span>
+        <div class="tog-info"><div class="tog-title">Media in Messages</div><div class="tog-sub">Photos, videos & files under the size limit below</div></div>
+        <label class="tog"><input type="checkbox" id="bkMedia"><div class="tog-track"></div><div class="tog-thumb"></div></label>
       </label>
       <label class="tog-row" style="cursor:pointer">
         <span class="tog-icon">${IC.people}</span>
@@ -1140,18 +1570,32 @@ function renderBackup(){
         <div class="tog-info"><div class="tog-title">Chat List</div><div class="tog-sub">All dialog names & dates</div></div>
         <label class="tog"><input type="checkbox" id="bkList" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>
       </label>
+      <label class="tog-row" style="cursor:pointer">
+        <span class="tog-icon">${IC.phone}</span>
+        <div class="tog-info"><div class="tog-title">Devices & Sessions</div><div class="tog-sub">Snapshot of all active sessions on this account</div></div>
+        <label class="tog"><input type="checkbox" id="bkSessions"><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      </label>
+    </div>
+    <div class="section-hdr">Media Size Limit</div>
+    <div style="padding:4px 16px 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:14px;color:var(--text)">Skip media larger than</span>
+        <span style="font-size:14px;color:var(--blue);font-weight:600" id="bkMediaLabel">${window._bkMediaMB} MB</span>
+      </div>
+      <input type="range" min="1" max="200" step="1" value="${window._bkMediaMB}" id="bkMediaSlider" style="width:100%;accent-color:var(--blue)"/>
+      <div style="font-size:12.5px;color:var(--text3);margin-top:6px">Applies per file. Bigger files are listed by name & size but not downloaded.</div>
     </div>
     <div class="section-hdr">Message Limit Per Chat</div>
     <div style="padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap" id="msgLimitBtns">
       ${[50,100,500,1000,'All'].map(n=>`<button onclick="setMsgLimit(${n==='All'?-1:n},this)" style="padding:6px 14px;border-radius:16px;border:2px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:13.5px;color:var(--text);transition:all .2s">${n}</button>`).join('')}
     </div>
-    <div class="section-hdr">Select Chats</div>
-    <div style="padding:0 2px 4px">
-      <div style="padding:4px 14px;display:flex;gap:10px">
-        <button onclick="qA('.backup-chat-chk').forEach(c=>c.checked=true)" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text)">Select All</button>
-        <button onclick="qA('.backup-chat-chk').forEach(c=>c.checked=false)" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text)">None</button>
+    <div class="section-hdr">Select Chats by Type</div>
+    <div style="padding:0 0 4px">
+      <div style="padding:4px 16px 10px;display:flex;gap:10px">
+        <button onclick="qA('.backup-chat-chk').forEach(c=>c.checked=true);qA('.backup-cat-all').forEach(c=>c.checked=true)" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text)">Select All</button>
+        <button onclick="qA('.backup-chat-chk').forEach(c=>c.checked=false);qA('.backup-cat-all').forEach(c=>c.checked=false)" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text)">None</button>
       </div>
-      <div style="max-height:200px;overflow-y:auto">${chatOptions}</div>
+      ${sections || '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13.5px">No chats loaded yet</div>'}
     </div>
     <div style="padding:16px">
       <button id="exportBtn" onclick="startBackup()" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s">
@@ -1159,46 +1603,101 @@ function renderBackup(){
       </button>
     </div>
     <div id="backupProgress" style="display:none;padding:0 16px 16px">
-      <div style="background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;color:var(--text2);text-align:center" id="backupStatus">Starting export…</div>
+      <div style="background:var(--bg3);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);text-align:center" id="backupStatus">Starting export…</div>
+      <div style="height:6px;background:var(--bg3);border-radius:3px;margin-top:8px;overflow:hidden"><div id="backupBar" style="height:100%;width:0%;background:var(--blue);transition:width .3s"></div></div>
     </div>`;
-  window._msgLimit=100;
-  setTimeout(()=>{const btns=$('msgLimitBtns')?.querySelectorAll('button');if(btns?.[1]){btns[1].style.borderColor='var(--blue)';btns[1].style.color='var(--blue)';btns[1].style.background='var(--blue-light)';}},50);
+  const btns=$('msgLimitBtns')?.querySelectorAll('button');
+  const idx=[50,100,500,1000,-1].indexOf(window._msgLimit);
+  if(btns?.[idx>=0?idx:1]){const b=btns[idx>=0?idx:1];b.style.borderColor='var(--blue)';b.style.color='var(--blue)';b.style.background='var(--blue-light)';}
+  $('bkMediaSlider').addEventListener('input', e=>{ window._bkMediaMB=parseInt(e.target.value,10); $('bkMediaLabel').textContent=window._bkMediaMB+' MB'; });
+}
+function toggleBackupCategory(cat,checked){
+  qA(`.backup-chat-chk[data-cat="${cat}"]`).forEach(c=>c.checked=checked);
 }
 function setMsgLimit(n,btn){
   window._msgLimit=n;
   btn.closest('#msgLimitBtns').querySelectorAll('button').forEach(b=>{b.style.borderColor='var(--border)';b.style.color='var(--text)';b.style.background='transparent';});
   btn.style.borderColor='var(--blue)'; btn.style.color='var(--blue)'; btn.style.background='var(--blue-light)';
 }
+function fmtBytes(n){
+  if(!n) return '0 B';
+  const u=['B','KB','MB','GB'];let i=0;
+  while(n>=1024&&i<u.length-1){n/=1024;i++;}
+  return n.toFixed(i?1:0)+' '+u[i];
+}
 async function startBackup(){
-  const prog=$('backupProgress'),status=$('backupStatus'),exportBtn=$('exportBtn');
+  const prog=$('backupProgress'),status=$('backupStatus'),bar=$('backupBar'),exportBtn=$('exportBtn');
   if(!prog||!status) return;
-  exportBtn.disabled=true; exportBtn.textContent='Exporting…'; prog.style.display='block';
+  exportBtn.disabled=true; exportBtn.textContent='Exporting…'; prog.style.display='block'; bar.style.width='2%';
   const bkMsgs=$('bkMsgs')?.checked,bkContacts=$('bkContacts')?.checked,bkList=$('bkList')?.checked;
-  const msgLimit=window._msgLimit||100;
+  const bkMedia=$('bkMedia')?.checked,bkSessions=$('bkSessions')?.checked;
+  const msgLimit=window._msgLimit||100, mediaCapBytes=(window._bkMediaMB||10)*1024*1024;
   const selectedIds=[...qA('.backup-chat-chk')].filter(c=>c.checked).map(c=>c.value);
   if(!selectedIds.length&&bkMsgs){toast('Select at least one chat');exportBtn.disabled=false;exportBtn.textContent='Export as HTML';return;}
   const u=S.user||{},userName=[u.firstName,u.lastName].filter(Boolean).join(' ')||'Unknown';
-  let chatData=[],contactsData=[];
+  let chatData=[],contactsData=[],sessionsData=[];
+
   if(bkMsgs){
     for(let i=0;i<selectedIds.length;i++){
       const cid=selectedIds[i],chat=S.dialogs.find(d=>d.id===cid);if(!chat) continue;
       status.textContent=`Fetching ${chat.name} (${i+1}/${selectedIds.length})…`;
+      bar.style.width=Math.round(((i)/selectedIds.length)*60)+'%';
       const res=await api('messages',{chatId:cid,limit:msgLimit===-1?500:msgLimit});
-      chatData.push({chat,messages:res.messages||[]});
+      const messages=res.messages||[];
+      if(bkMedia){
+        const withMedia=messages.filter(m=>m.media);
+        for(let j=0;j<withMedia.length;j++){
+          const m=withMedia[j];
+          status.textContent=`${chat.name}: media ${j+1}/${withMedia.length}…`;
+          try{
+            const mr=await api('media/download',{chatId:cid,msgId:m.id,maxSizeBytes:mediaCapBytes});
+            if(mr && !mr.skipped) m.mediaData={ kind:mr.kind, mimeType:mr.mimeType, fileName:mr.fileName, size:mr.size, data:mr.data };
+            else if(mr?.skipped) m.mediaSkipped = mr.reason==='too-large' ? `Skipped (${fmtBytes(mr.size||0)}, over limit)` : null;
+          }catch(_){}
+        }
+      }
+      chatData.push({chat,messages});
     }
   }
+  bar.style.width='70%';
   if(bkContacts){status.textContent='Fetching contacts…';const res=await api('contacts');contactsData=res.contacts||S.dialogs.filter(d=>d.type==='user').map(d=>({name:d.name,id:d.id}));}
+  bar.style.width='82%';
+  if(bkSessions){status.textContent='Fetching devices & sessions…';const res=await api('sessions');sessionsData=res.sessions||[];}
+  bar.style.width='92%';
   status.textContent='Building HTML…';
-  const html=buildBackupHTML({user:{name:userName,...u},chats:bkList?S.dialogs:[],chatMessages:chatData,contacts:contactsData,exportDate:new Date().toLocaleString(),msgLimit});
+  const html=buildBackupHTML({user:{name:userName,...u},chats:bkList?S.dialogs:[],chatMessages:chatData,contacts:contactsData,sessions:sessionsData,exportDate:new Date().toLocaleString(),msgLimit});
+  bar.style.width='100%';
   const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url; a.download=`zgram-backup-${new Date().toISOString().slice(0,10)}.html`; a.click(); URL.revokeObjectURL(url);
   status.textContent='Export complete! Check your downloads.'; status.style.color='var(--green)';
   exportBtn.disabled=false; exportBtn.textContent='Export as HTML'; toast('Backup exported successfully!');
 }
 
-/* ── BACKUP HTML BUILDER ───────────────────────────────── */
-function buildBackupHTML({user,chats,chatMessages,contacts,exportDate,msgLimit}){
+/* ── BACKUP HTML BUILDER — categorized, with real media & devices ──── */
+function typeLabel(type){ return type==='channel'?'Channel':type==='group'?'Group':type==='bot'?'Bot':'Private'; }
+function typeBadgeSVG(type){
+  if(type==='channel') return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M12 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 1c-1.1 0-2 .9-2 2v4h-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2v3H8v-4c0-1.1-.9-2-2-2s-2 .9-2 2v6h16v-6c0-1.1-.9-2-2-2z"/></svg>';
+  if(type==='group')   return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
+  if(type==='bot')     return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
+}
+function mediaBlockHTML(m, e2){
+  if(m.mediaData){
+    const d=m.mediaData, uri=`data:${d.mimeType||'application/octet-stream'};base64,${d.data}`;
+    if(d.kind==='photo') return `<div class="msg-media"><img src="${uri}" alt="photo" loading="lazy"/></div>`;
+    if(d.kind==='video') return `<div class="msg-media"><video src="${uri}" controls preload="none"></video></div>`;
+    if(d.kind==='audio') return `<div class="msg-media"><audio src="${uri}" controls></audio></div>`;
+    return `<a class="msg-file" href="${uri}" download="${e2(d.fileName||'file')}"><span class="mf-icon">📄</span><span class="mf-info"><b>${e2(d.fileName||'File')}</b><small>${fmtBytes(d.size)}</small></span></a>`;
+  }
+  if(m.mediaSkipped) return `<div class="msg-file-skip">${e2(m.mediaSkipped)}</div>`;
+  if(m.media) return `<div class="msg-file-skip">${m.media.kind==='photo'?'Photo':m.media.kind==='video'?'Video':m.media.kind==='audio'?'Audio':'File'} not included${m.media.fileName?': '+e2(m.media.fileName):''}</div>`;
+  return '';
+}
+function buildBackupHTML({user,chats,chatMessages,contacts,sessions,exportDate,msgLimit}){
   const e2=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  sessions = sessions || [];
+  const totalMediaIncluded = chatMessages.reduce((a,c)=>a+c.messages.filter(m=>m.mediaData).length,0);
+
   const chatListHTML=chats.length?`
     <section class="section">
       <h2>Chat List (${chats.length})</h2>
@@ -1207,13 +1706,14 @@ function buildBackupHTML({user,chats,chatMessages,contacts,exportDate,msgLimit})
         ${chats.map((c,i)=>`<tr>
           <td>${i+1}</td>
           <td><strong>${e2(c.name)}</strong></td>
-          <td>${c.type==='channel'?'📢 Channel':c.type==='group'?'👥 Group':c.type==='bot'?'🤖 Bot':'💬 Private'}</td>
+          <td>${typeBadgeSVG(c.type)}${typeLabel(c.type)}</td>
           <td>${c.unreadCount||0}</td>
           <td>${e2(c.message||'').slice(0,60)}</td>
           <td>${c.date?new Date(c.date*1000).toLocaleString():''}</td>
         </tr>`).join('')}
       </table>
     </section>`:'';
+
   const contactsHTML=contacts.length?`
     <section class="section">
       <h2>Contacts (${contacts.length})</h2>
@@ -1225,24 +1725,51 @@ function buildBackupHTML({user,chats,chatMessages,contacts,exportDate,msgLimit})
           </div>`).join('')}
       </div>
     </section>`:'';
-  const msgsHTML=chatMessages.map(({chat,messages})=>{
-    const msgs=messages.map(m=>{
-      const isOut=m.out,sender=isOut?user.name:(m.senderName||chat.name);
-      const time=new Date(m.date*1000).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
-      const date=new Date(m.date*1000).toLocaleDateString('en',{month:'short',day:'numeric'});
-      return `<div class="message ${isOut?'out':'in'}">
-        <div class="msg-bubble">
-          ${!isOut?`<div class="msg-sender">${e2(sender)}</div>`:''}
-          <div class="msg-text">${e2(m.text||'').replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank">$1</a>')}</div>
-          <div class="msg-time">${date} ${time}${isOut?' ✓✓':''}</div>
-        </div>
+
+  const sessionsHTML = sessions.length?`
+    <section class="section">
+      <h2>Devices & Active Sessions (${sessions.length})</h2>
+      <table>
+        <tr><th>App</th><th>Device</th><th>Location</th><th>Last Active</th><th></th></tr>
+        ${sessions.map(s=>`<tr>
+          <td><strong>${e2(s.appName||'Unknown')}</strong> ${e2(s.appVersion||'')}</td>
+          <td>${e2(s.deviceModel||'')} · ${e2(s.platform||'')} ${e2(s.systemVersion||'')}</td>
+          <td>${e2(s.country||'')} ${s.ip?'· '+e2(s.ip):''}</td>
+          <td>${s.dateActive?new Date(s.dateActive*1000).toLocaleString():''}</td>
+          <td>${s.current?'<span class="cur-badge">Current</span>':''}</td>
+        </tr>`).join('')}
+      </table>
+    </section>`:'';
+
+  // Group chats by category for a sectioned table of contents
+  const catOrder=[['user','Private Chats'],['group','Groups'],['channel','Channels'],['bot','Bots']];
+  const byCat = {};
+  chatMessages.forEach(cm=>{ const t=cm.chat.type||'user'; (byCat[t]=byCat[t]||[]).push(cm); });
+
+  const msgsHTML = catOrder.map(([type,label])=>{
+    const group=byCat[type]; if(!group || !group.length) return '';
+    const chatsHtml = group.map(({chat,messages})=>{
+      const msgs=messages.map(m=>{
+        const isOut=m.out,sender=isOut?user.name:(m.senderName||chat.name);
+        const time=new Date(m.date*1000).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+        const date=new Date(m.date*1000).toLocaleDateString('en',{month:'short',day:'numeric'});
+        return `<div class="message ${isOut?'out':'in'}">
+          <div class="msg-bubble">
+            ${!isOut?`<div class="msg-sender">${e2(sender)}</div>`:''}
+            ${mediaBlockHTML(m, e2)}
+            ${m.text?`<div class="msg-text">${e2(m.text).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank">$1</a>')}</div>`:''}
+            <div class="msg-time">${date} ${time}${isOut?' ✓✓':''}</div>
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="chat-block">
+        <h3>${typeBadgeSVG(chat.type)}${e2(chat.name)}</h3>
+        <div class="chat-box">${msgs||'<p class="no-msgs">No messages</p>'}</div>
       </div>`;
     }).join('');
-    return `<section class="section chat-section">
-      <h2>${chat.type==='channel'?'📢':chat.type==='group'?'👥':chat.type==='bot'?'🤖':'💬'} ${e2(chat.name)}</h2>
-      <div class="chat-box">${msgs||'<p class="no-msgs">No messages</p>'}</div>
-    </section>`;
+    return `<section class="section"><h2>${label} (${group.length})</h2>${chatsHtml}</section>`;
   }).join('');
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1261,12 +1788,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 .stat .n{font-size:24px;font-weight:800}.stat .l{font-size:12px;opacity:.8;margin-top:2px}
 .container{max-width:900px;margin:0 auto;padding:24px 16px}
 .section{background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-.section h2{font-size:17px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;gap:8px}
+.section > h2{font-size:17px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;gap:8px}
+.chat-block{margin-bottom:22px}
+.chat-block:last-child{margin-bottom:0}
+.chat-block h3{font-size:15px;font-weight:700;margin-bottom:10px;color:#222;display:flex;align-items:center}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{background:#f8f9fa;padding:10px 12px;text-align:left;font-weight:600;border-bottom:2px solid #e9ecef;color:#495057}
 td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:#f8f9fa}
+.cur-badge{background:#31A24C;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px}
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .contact-card{display:flex;align-items:center;gap:12px;padding:12px;background:#f8f9fa;border-radius:12px}
 .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
@@ -1280,12 +1811,20 @@ tr:hover td{background:#f8f9fa}
 .msg-sender{font-size:12px;font-weight:600;color:#2AABEE;margin-bottom:3px}
 .msg-text{font-size:14px;line-height:1.5}
 .msg-text a{color:#168ACD}
+.msg-media{margin:2px 0 6px;border-radius:10px;overflow:hidden}
+.msg-media img,.msg-media video{max-width:100%;max-height:320px;display:block;border-radius:10px}
+.msg-media audio{width:100%;min-width:220px}
+.msg-file{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.04);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none;color:inherit}
+.mf-icon{font-size:22px}
+.mf-info b{display:block;font-size:13px;color:#111}
+.mf-info small{font-size:11.5px;color:#777}
+.msg-file-skip{font-size:12px;color:#999;font-style:italic;margin-bottom:6px;padding:6px 8px;background:rgba(0,0,0,.03);border-radius:8px}
 .msg-time{font-size:11px;color:rgba(0,0,0,.35);text-align:right;margin-top:4px}
 .message.out .msg-time{color:rgba(0,80,0,.5)}
 .no-msgs{text-align:center;color:#999;padding:20px;font-size:14px}
 footer{text-align:center;padding:24px;color:#999;font-size:13px;border-top:1px solid #e9ecef;margin-top:8px}
 footer a{color:#2AABEE;text-decoration:none}
-@media(max-width:600px){.stats{gap:8px}.stat{padding:10px 16px}.section{padding:14px}.chat-box{padding:10px}.msg-bubble{max-width:88%}}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:10px 16px}.section{padding:14px}.chat-box{padding:10px}.msg-bubble{max-width:88%}table{font-size:11.5px}td,th{padding:7px 6px}}
 </style>
 </head>
 <body>
@@ -1297,11 +1836,13 @@ footer a{color:#2AABEE;text-decoration:none}
   <div class="stats">
     <div class="stat"><div class="n">${chats.length||chatMessages.length}</div><div class="l">Chats</div></div>
     <div class="stat"><div class="n">${chatMessages.reduce((a,c)=>a+c.messages.length,0)}</div><div class="l">Messages</div></div>
+    <div class="stat"><div class="n">${totalMediaIncluded}</div><div class="l">Media Files</div></div>
     <div class="stat"><div class="n">${contacts.length}</div><div class="l">Contacts</div></div>
+    ${sessions.length?`<div class="stat"><div class="n">${sessions.length}</div><div class="l">Devices</div></div>`:''}
   </div>
 </div>
 <div class="container">
-  ${chatListHTML}${contactsHTML}${msgsHTML}
+  ${chatListHTML}${contactsHTML}${sessionsHTML}${msgsHTML}
 </div>
 <footer>Generated by <strong>Zgram</strong> · <a href="https://t.me/zanshin_channel">t.me/zanshin_channel</a></footer>
 </body>

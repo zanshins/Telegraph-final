@@ -55,22 +55,52 @@ img{max-width:100%;display:block}
 .pill.on{background:var(--blue);color:#fff}
 .chat-list{flex:1;overflow-y:auto;overscroll-behavior:contain}
 
-/* ── BOTTOM NAV ──────────────────────────────────────── */
-.sb-nav{display:flex;border-top:1px solid var(--nav-border);background:var(--nav-bg);height:var(--nav-h);flex-shrink:0}
-.sb-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--nav-inactive);font-size:10.5px;font-weight:500;font-family:inherit;padding:6px 0 4px;transition:color var(--t)}
-.sb-nav-btn svg{width:24px;height:24px;fill:currentColor;transition:fill var(--t)}
-.sb-nav-btn.on{color:var(--nav-active)}
-.sb-nav-btn span{line-height:1}
+/* ── BOTTOM NAV — Liquid Glass floating pill (Telegram Android 2026) ── */
+.sb-nav-wrap{
+  flex-shrink:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:transparent;display:flex;justify-content:center;
+}
+.sb-nav{
+  display:flex;width:100%;max-width:420px;
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(20px) saturate(1.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.5);
+  border-radius:26px;height:58px;padding:5px;gap:2px;
+  box-shadow:0 4px 18px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+}
+[data-dark] .sb-nav{
+  background:rgba(23,33,43,.72);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 4px 18px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.2);
+}
+.sb-nav-btn{
+  flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border:none;background:none;cursor:pointer;color:var(--nav-inactive);
+  font-size:10px;font-weight:600;font-family:inherit;border-radius:20px;
+  z-index:1;transition:color .25s;overflow:hidden;
+}
+.sb-nav-btn::before{
+  content:'';position:absolute;inset:3px;border-radius:18px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+  opacity:0;transform:scale(.7);transition:opacity .25s cubic-bezier(.4,0,.2,1),transform .25s cubic-bezier(.4,0,.2,1);
+  z-index:-1;
+}
+.sb-nav-btn.on{color:#fff}
+.sb-nav-btn.on::before{opacity:1;transform:scale(1)}
+.sb-nav-btn svg{width:22px;height:22px;fill:currentColor;transition:fill .25s;position:relative}
+.sb-nav-btn span{line-height:1;position:relative}
+.sb-nav-btn:active{transform:scale(.95)}
 
 /* ── CHAT LIST ITEMS ─────────────────────────────────── */
 .ci{display:flex;align-items:center;padding:8px 12px;cursor:pointer;gap:10px;position:relative;transition:background .12s}
 .ci:active,.ci.active{background:var(--blue-light)}
 @media(hover:hover){.ci:hover{background:var(--bg2)}}
-.ci-av{width:var(--av-size);height:var(--av-size);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#fff;position:relative;user-select:none}
+.ci-av{width:var(--av-size);height:var(--av-size);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#fff;position:relative;user-select:none;overflow:hidden}
 .online-dot{position:absolute;bottom:1px;right:1px;width:12px;height:12px;background:var(--green);border-radius:50%;border:2px solid var(--bg)}
 .ci-body{flex:1;min-width:0}
 .ci-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
-.ci-name{font-size:15px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ci-name{font-size:15px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;display:flex;align-items:center}
 .ci-time{font-size:12px;color:var(--text3);white-space:nowrap;flex-shrink:0}
 .ci-time.unread{color:var(--blue)}
 .ci-bot{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -115,7 +145,7 @@ img{max-width:100%;display:block}
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin-bottom:2px}
 .msg-row.out{flex-direction:row-reverse}
 .msg-row.first-in,.msg-row.first-out{margin-top:5px}
-.msg-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;align-self:flex-end;margin-bottom:2px}
+.msg-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;align-self:flex-end;margin-bottom:2px;overflow:hidden}
 .msg-av.invisible{visibility:hidden}
 .bubble{max-width:min(78%,440px);position:relative}
 .msg-row.in .bubble{background:var(--bg-bubble-in);border-radius:4px 18px 18px 18px;box-shadow:0 1px 2px var(--shadow)}
@@ -149,7 +179,7 @@ img{max-width:100%;display:block}
 .reply-preview-close:hover{background:var(--bg2)}
 
 /* ── INPUT BAR ──────────────────────────────────────────── */
-.input-bar{display:flex;align-items:flex-end;gap:6px;padding:8px;background:var(--bg);border-top:1px solid var(--border);flex-shrink:0;position:relative;z-index:2}
+.input-bar{display:flex;align-items:flex-end;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--border);flex-shrink:0;position:relative;z-index:2}
 .input-bar .ib{color:var(--text3)}
 .input-bar .ib svg{fill:currentColor}
 @media(hover:hover){.input-bar .ib:hover{background:var(--bg2)}}
@@ -173,7 +203,7 @@ img{max-width:100%;display:block}
 .prof-cover{background:linear-gradient(180deg,var(--blue-dark),var(--blue));min-height:200px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:20px 16px 16px;flex-direction:column;justify-content:flex-end}
 .prof-cover-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.3))}
 .prof-cover-info{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;width:100%}
-.prof-av{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.4);flex-shrink:0}
+.prof-av{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.4);flex-shrink:0;overflow:hidden}
 .prof-names{flex:1;min-width:0}
 .pn{font-size:21px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pu{font-size:14px;color:rgba(255,255,255,.8);margin-top:2px}
@@ -223,7 +253,7 @@ img{max-width:100%;display:block}
 .sheet{position:fixed;z-index:500;background:var(--bg);box-shadow:2px 0 24px rgba(0,0,0,.2);overflow-y:auto}
 .sheet-body{padding:8px 0}
 .drawer-profile{background:linear-gradient(160deg,var(--blue-dark),var(--blue));padding:20px 16px 16px;color:#fff}
-.drawer-av{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);margin-bottom:12px}
+.drawer-av{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);margin-bottom:12px;overflow:hidden}
 .drawer-name{font-size:17px;font-weight:700}
 .drawer-user{font-size:13px;opacity:.8;margin-top:2px}
 
@@ -299,7 +329,7 @@ img{max-width:100%;display:block}
 /* ── CONTACTS ─────────────────────────────────────────── */
 .contact-item{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .15s}
 .contact-item:hover{background:var(--bg2)}
-.contact-av{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#fff}
+.contact-av{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#fff;overflow:hidden}
 .contact-info{flex:1;min-width:0}
 .contact-name{font-size:15px;color:var(--text);font-weight:500}
 .contact-phone{font-size:13px;color:var(--text3);margin-top:1px}
@@ -336,7 +366,7 @@ img{max-width:100%;display:block}
 .profile-hero-settings:hover{background:rgba(255,255,255,.26)}
 .profile-hero-content{text-align:center}
 .profile-avatar-wrap{position:relative;display:inline-block;margin-bottom:14px}
-.profile-hero-avatar{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.4);margin:0 auto}
+.profile-hero-avatar{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.4);margin:0 auto;overflow:hidden}
 .profile-avatar-online{position:absolute;bottom:2px;right:2px;width:16px;height:16px;background:#4ADE80;border-radius:50%;border:2px solid var(--blue)}
 .profile-hero-name{font-size:23px;font-weight:700;color:#fff;margin-bottom:4px}
 .profile-hero-username{font-size:14px;color:rgba(255,255,255,.75);margin-bottom:2px}
@@ -420,6 +450,34 @@ img{max-width:100%;display:block}
 
 /* ── ANIMATIONS ─────────────────────────────────────────── */
 @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.backup-cat-icon svg{width:20px;height:20px;fill:currentColor}
+
+/* ── POWER SAVING MODE ──────────────────────────────────── */
+[data-power-saving] *{transition-duration:0s!important;animation-duration:0s!important}
+[data-power-saving] .sb-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg)!important}
+[data-power-saving] .date-sep-inner{backdrop-filter:none!important}
+
+/* ── RTL (Persian) ──────────────────────────────────────────────────
+   Note: with dir="rtl" set on <html>, the browser already mirrors
+   `flex-direction:row` on its own (first child renders on the right).
+   So we deliberately do NOT add row-reverse to those same elements —
+   doing so would cancel the native mirroring out. We only add rules
+   here for things the browser does not flip automatically: text
+   alignment, icon direction, floats, and fixed left/right positions. */
+html[dir="rtl"] body{font-family:'Vazirmatn','Segoe UI',Tahoma,-apple-system,sans-serif}
+html[dir="rtl"] .sb-hdr-title{padding-left:0;padding-right:4px;text-align:right}
+html[dir="rtl"] .ci-name,html[dir="rtl"] .ci-preview{text-align:right}
+html[dir="rtl"] .chat-hdr-info{text-align:right}
+html[dir="rtl"] .back-btn-mob svg,html[dir="rtl"] #backBtn svg{transform:scaleX(-1)}
+html[dir="rtl"] .info-row,html[dir="rtl"] .tog-row,html[dir="rtl"] .menu-item,html[dir="rtl"] .contact-item,html[dir="rtl"] .profile-info-row,html[dir="rtl"] .profile-menu-row{text-align:right}
+html[dir="rtl"] .mi-arrow,html[dir="rtl"] .profile-menu-row i{transform:scaleX(-1)}
+html[dir="rtl"] .lbl,html[dir="rtl"] .inp,html[dir="rtl"] textarea{text-align:right}
+html[dir="rtl"] .bubble-text{text-align:right;direction:rtl}
+html[dir="rtl"] .bubble-meta{float:left;margin-left:0;margin-right:8px}
+html[dir="rtl"] .drawer-profile,html[dir="rtl"] .prof-cover-info,html[dir="rtl"] .profile-hero-content{text-align:right}
+html[dir="rtl"] .sheet{left:auto!important;right:0!important;border-radius:18px 0 0 18px!important;transform:translateX(100%)!important}
+html[dir="rtl"] .sheet.show{transform:translateX(0)!important}
 
 /* ── RESPONSIVE MOBILE ──────────────────────────────────── */
 @media(max-width:720px){

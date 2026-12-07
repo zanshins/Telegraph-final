@@ -172,6 +172,7 @@ app.post('/api/login', async (req, res) => {
   try {
     const client = await getClient(raw);
     const me     = await client.getMe();
+    const about  = await getAboutSafe(client, me);
     res.json({
       success: true, sessionType: type,
       user: {
@@ -180,6 +181,7 @@ app.post('/api/login', async (req, res) => {
         lastName:  me.lastName        || '',
         username:  me.username        || '',
         phone:     me.phone           || '',
+        about,
       },
     });
   } catch (err) {
@@ -198,11 +200,19 @@ app.post('/api/login', async (req, res) => {
 /* ══════════════════════════════════════
    ME / DIALOGS / MESSAGES / SEND / LOGOUT
 ══════════════════════════════════════ */
+async function getAboutSafe(c, userId) {
+  try {
+    const full = await c.invoke(new Api.users.GetFullUser({ id: userId }));
+    return full.fullUser?.about || '';
+  } catch (_) { return ''; }
+}
+
 app.post('/api/me', async (req, res) => {
   try {
     const c  = await getClient(req.body.sessionString);
     const me = await c.getMe();
-    res.json({ user: { id: me.id?.toString(), firstName: me.firstName, lastName: me.lastName, username: me.username, phone: me.phone } });
+    const about = await getAboutSafe(c, me);
+    res.json({ user: { id: me.id?.toString(), firstName: me.firstName, lastName: me.lastName, username: me.username, phone: me.phone, about } });
   } catch (e) { res.status(401).json({ error: e.message }); }
 });
 
@@ -224,6 +234,19 @@ app.post('/api/dialogs', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+function mediaMetaFor(x) {
+  if (!x.media) return null;
+  if (x.photo) return { kind: 'photo', size: x.photo.sizes?.slice(-1)?.[0]?.size || 0 };
+  const doc = x.media.document;
+  if (doc) {
+    const mimeType = doc.mimeType || 'application/octet-stream';
+    const fileName = (doc.attributes || []).find(a => a.fileName)?.fileName || '';
+    const kind = mimeType.startsWith('video/') ? 'video' : mimeType.startsWith('audio/') ? 'audio' : 'file';
+    return { kind, size: Number(doc.size) || 0, mimeType, fileName };
+  }
+  return { kind: 'other', size: 0 };
+}
+
 app.post('/api/messages', async (req, res) => {
   try {
     const c = await getClient(req.body.sessionString);
@@ -235,7 +258,9 @@ app.post('/api/messages', async (req, res) => {
         date:         x.date,
         out:          x.out || false,
         senderName:   x.sender?.firstName || x.sender?.title || x.sender?.username || '',
+        senderId:     x.senderId?.toString() || x.sender?.id?.toString() || '',
         replyToMsgId: x.replyTo?.replyToMsgId || null,
+        media:        mediaMetaFor(x),
       })).reverse(),
     });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -310,6 +335,212 @@ app.post('/api/sessions/terminate', async (req, res) => {
     const c = await getClient(sessionString);
     await c.invoke(new Api.account.ResetAuthorization({ hash: BigInt(hash) }));
     res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   AVATARS / PROFILE PHOTOS
+   Real photo bytes from Telegram (not initials)
+══════════════════════════════════════ */
+const avatarCache = new Map(); // `${sessionKey}:${peerId}` → { b64, ts }
+const AVATAR_TTL_MS = 30 * 60 * 1000;
+
+app.post('/api/avatar', async (req, res) => {
+  const { sessionString, peerId } = req.body;
+  if (!peerId) return res.status(400).json({ error: 'peerId الزامی است' });
+  const cacheKey = `${(sessionString || '').trim()}:${peerId}`;
+  const hit = avatarCache.get(cacheKey);
+  if (hit && (Date.now() - hit.ts) < AVATAR_TTL_MS) {
+    return res.json({ photo: hit.b64 });
+  }
+  try {
+    const c = await getClient(sessionString);
+    const buf = await c.downloadProfilePhoto(peerId, { isBig: false });
+    if (!buf || !buf.length) {
+      avatarCache.set(cacheKey, { b64: null, ts: Date.now() });
+      return res.json({ photo: null });
+    }
+    const b64 = `data:image/jpeg;base64,${buf.toString('base64')}`;
+    avatarCache.set(cacheKey, { b64, ts: Date.now() });
+    res.json({ photo: b64 });
+  } catch (e) {
+    // No photo set, or peer not resolvable yet — not a hard error
+    avatarCache.set(cacheKey, { b64: null, ts: Date.now() });
+    res.json({ photo: null, note: e.message });
+  }
+});
+
+/* ══════════════════════════════════════
+   EDIT PROFILE (name / bio / photo)
+══════════════════════════════════════ */
+app.post('/api/profile/update', async (req, res) => {
+  const { sessionString, firstName, lastName, about } = req.body;
+  try {
+    const c = await getClient(sessionString);
+    await c.invoke(new Api.account.UpdateProfile({
+      firstName: firstName ?? undefined,
+      lastName:  lastName  ?? undefined,
+      about:     about     ?? undefined,
+    }));
+    const me = await c.getMe();
+    res.json({
+      success: true,
+      user: { id: me.id?.toString(), firstName: me.firstName, lastName: me.lastName, username: me.username, phone: me.phone, about: about ?? '' },
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/profile/photo', async (req, res) => {
+  const { sessionString, fileBase64 } = req.body;
+  if (!fileBase64) return res.status(400).json({ error: 'تصویری ارسال نشده' });
+  try {
+    const c = await getClient(sessionString);
+    const buf = Buffer.from(fileBase64, 'base64');
+    const { CustomFile } = require('telegram/client/uploads');
+    const toUpload = new CustomFile('avatar.jpg', buf.length, '', buf);
+    const file = await c.uploadFile({ file: toUpload, workers: 1 });
+    await c.invoke(new Api.photos.UploadProfilePhoto({ file }));
+    // Invalidate self avatar cache
+    const me = await c.getMe();
+    for (const key of avatarCache.keys()) {
+      if (key.endsWith(':' + me.id?.toString())) avatarCache.delete(key);
+    }
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   PRIVACY & SECURITY
+══════════════════════════════════════ */
+const PRIVACY_KEYS = {
+  lastSeen:      () => new Api.InputPrivacyKeyStatusTimestamp({}),
+  profilePhoto:  () => new Api.InputPrivacyKeyProfilePhoto({}),
+  forwards:      () => new Api.InputPrivacyKeyForwards({}),
+  calls:         () => new Api.InputPrivacyKeyPhoneCall({}),
+  about:         () => new Api.InputPrivacyKeyAbout({}),
+  invite:        () => new Api.InputPrivacyKeyChatInvite({}),
+};
+function ruleToLabel(rule) {
+  const n = rule?.className || '';
+  if (n.includes('AllowAll'))      return 'everyone';
+  if (n.includes('AllowContacts')) return 'contacts';
+  if (n.includes('AllowUsers'))    return 'allow_some';
+  if (n.includes('DisallowAll'))   return 'nobody';
+  if (n.includes('DisallowUsers')) return 'deny_some';
+  return 'unknown';
+}
+function labelToRule(label) {
+  if (label === 'everyone')  return new Api.InputPrivacyValueAllowAll({});
+  if (label === 'contacts')  return new Api.InputPrivacyValueAllowContacts({});
+  if (label === 'nobody')    return new Api.InputPrivacyValueDisallowAll({});
+  return new Api.InputPrivacyValueAllowAll({});
+}
+
+app.post('/api/privacy/get', async (req, res) => {
+  try {
+    const c = await getClient(req.body.sessionString);
+    const out = {};
+    for (const [name, make] of Object.entries(PRIVACY_KEYS)) {
+      try {
+        const r = await c.invoke(new Api.account.GetPrivacy({ key: make() }));
+        out[name] = ruleToLabel(r.rules?.[0]);
+      } catch (_) { out[name] = 'unknown'; }
+    }
+    res.json({ privacy: out });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/privacy/set', async (req, res) => {
+  const { sessionString, key, value } = req.body;
+  if (!PRIVACY_KEYS[key]) return res.status(400).json({ error: 'کلید حریم‌خصوصی نامعتبر است' });
+  try {
+    const c = await getClient(sessionString);
+    await c.invoke(new Api.account.SetPrivacy({ key: PRIVACY_KEYS[key](), rules: [labelToRule(value)] }));
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   BLOCKED USERS
+══════════════════════════════════════ */
+app.post('/api/blocked', async (req, res) => {
+  try {
+    const c = await getClient(req.body.sessionString);
+    const r = await c.invoke(new Api.contacts.GetBlocked({ offset: 0, limit: 100 }));
+    const users = r.users || [];
+    const byId = new Map(users.map(u => [u.id?.toString(), u]));
+    res.json({
+      blocked: (r.blocked || []).map(b => {
+        const u = byId.get(b.peerId?.userId?.toString());
+        return {
+          id:        b.peerId?.userId?.toString() || '',
+          firstName: u?.firstName || '',
+          lastName:  u?.lastName  || '',
+          username:  u?.username  || '',
+        };
+      }),
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/blocked/toggle', async (req, res) => {
+  const { sessionString, peerId, block } = req.body;
+  try {
+    const c = await getClient(sessionString);
+    if (block) await c.invoke(new Api.contacts.Block({ id: peerId }));
+    else       await c.invoke(new Api.contacts.Unblock({ id: peerId }));
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   CHAT FOLDERS (real data, read-only)
+══════════════════════════════════════ */
+app.post('/api/folders', async (req, res) => {
+  try {
+    const c = await getClient(req.body.sessionString);
+    const r = await c.invoke(new Api.messages.GetDialogFilters({}));
+    const filters = (r.filters || r || []).filter(f => f.className !== 'DialogFilterDefault');
+    res.json({
+      folders: filters.map(f => ({
+        id:          f.id,
+        title:       f.title?.text || f.title || 'Folder',
+        emoji:       f.emoticon || '📁',
+        includedCount: (f.includePeers || []).length,
+        pinnedCount:   (f.pinnedPeers  || []).length,
+      })),
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   MEDIA DOWNLOAD (for professional backup)
+══════════════════════════════════════ */
+app.post('/api/media/download', async (req, res) => {
+  const { sessionString, chatId, msgId, maxSizeBytes } = req.body;
+  try {
+    const c = await getClient(sessionString);
+    const msgs = await c.getMessages(chatId, { ids: [msgId] });
+    const msg = msgs?.[0];
+    if (!msg || !msg.media) return res.json({ skipped: true, reason: 'no-media' });
+
+    // Estimate size first when possible, to respect the cap without downloading
+    let sizeHint = 0;
+    const doc = msg.media.document;
+    if (doc?.size) sizeHint = Number(doc.size);
+    const cap = Number(maxSizeBytes) || (15 * 1024 * 1024);
+    if (sizeHint && sizeHint > cap) {
+      return res.json({ skipped: true, reason: 'too-large', size: sizeHint });
+    }
+
+    const buf = await c.downloadMedia(msg, {});
+    if (!buf) return res.json({ skipped: true, reason: 'download-failed' });
+    if (buf.length > cap) return res.json({ skipped: true, reason: 'too-large', size: buf.length });
+
+    const mimeType = doc?.mimeType || (msg.photo ? 'image/jpeg' : 'application/octet-stream');
+    const kind = msg.photo ? 'photo' : (mimeType.startsWith('video/') ? 'video' : (mimeType.startsWith('audio/') ? 'audio' : 'file'));
+    const fileName = (doc?.attributes || []).find(a => a.fileName)?.fileName || `file_${msgId}`;
+    res.json({ skipped: false, kind, mimeType, fileName, size: buf.length, data: buf.toString('base64') });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
