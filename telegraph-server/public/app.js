@@ -77,6 +77,14 @@ const I18N = {
     settings_premium:'Zgram Premium', settings_backup:'Backup & Export', settings_backup_sub:'Chats, contacts, media, devices',
     settings_copy_session:'Copy Session String', settings_logout:'Log Out',
     btn_save:'Save', btn_cancel:'Cancel', btn_close:'Close',
+    profile_title:'Profile', profile_account:'Account', profile_connected:'Connected',
+    profile_zgram_account:'Zgram account', profile_premium_badge:'ZGRAM PREMIUM',
+    tile_premium:'Premium', tile_export:'Export', tile_appearance:'Appearance', tile_settings:'Settings',
+    profile_zgram_section:'Zgram', profile_contacts_sub:'People in your address book',
+    profile_devices:'Devices', profile_notif:'Notifications and sounds', profile_notif_sub:'Message alerts',
+    profile_data:'Data and storage', profile_data_sub:'Export chats and account data',
+    title_notifications:'Notifications & Sounds', title_sessions:'Active Sessions', title_contacts:'Contacts',
+    title_backup:'Backup & Export', title_premium:'Zgram Premium', title_info:'Info', title_blocked:'Blocked Users',
   },
   fa: {
     nav_chats:'چت‌ها', nav_contacts:'مخاطبین', nav_settings:'تنظیمات', nav_profile:'پروفایل',
@@ -92,6 +100,14 @@ const I18N = {
     settings_premium:'پرمیوم زی‌گرام', settings_backup:'بکاپ و خروجی', settings_backup_sub:'چت‌ها، مخاطبین، مدیا، دستگاه‌ها',
     settings_copy_session:'کپی Session String', settings_logout:'خروج از حساب',
     btn_save:'ذخیره', btn_cancel:'انصراف', btn_close:'بستن',
+    profile_title:'پروفایل', profile_account:'حساب کاربری', profile_connected:'متصل',
+    profile_zgram_account:'حساب زی‌گرام', profile_premium_badge:'پرمیوم زی‌گرام',
+    tile_premium:'پرمیوم', tile_export:'خروجی', tile_appearance:'ظاهر', tile_settings:'تنظیمات',
+    profile_zgram_section:'زی‌گرام', profile_contacts_sub:'افراد دفترچه تلفن شما',
+    profile_devices:'دستگاه‌ها', profile_notif:'اعلان‌ها و صداها', profile_notif_sub:'هشدار پیام‌ها',
+    profile_data:'داده و حافظه', profile_data_sub:'خروجی چت‌ها و اطلاعات حساب',
+    title_notifications:'اعلان‌ها و صداها', title_sessions:'نشست‌های فعال', title_contacts:'مخاطبین',
+    title_backup:'بکاپ و خروجی', title_premium:'پرمیوم زی‌گرام', title_info:'اطلاعات', title_blocked:'کاربران مسدود',
   },
 };
 function t(key){ return (I18N[S.lang] && I18N[S.lang][key]) || I18N.en[key] || key; }
@@ -171,12 +187,46 @@ function applyFontSize(size) {
   const sizes = { small:'13px', medium:'14px', large:'16px', xlarge:'18px' };
   document.body.style.fontSize = sizes[size] || '14px';
 }
+/* Telegram-style tileable "doodle" pattern: small outlined chat/emoji icons
+   scattered over the background, like the official default wallpaper. */
+function doodlePatternURI(color='#ffffff', opacity=0.14){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>
+    <g fill='none' stroke='${color}' stroke-width='1.6' opacity='${opacity}'>
+      <path d='M20 20 L34 20 L34 30 L26 30 L22 36 L22 30 L20 30 Z'/>
+      <circle cx='70' cy='26' r='9'/>
+      <path d='M62 26 l6 6 l10 -14' stroke-width='2'/>
+      <path d='M120 14 l5 11 l12 2 l-9 8 l2 12 l-10 -6 l-10 6 l2 -12 l-9 -8 l12 -2 z'/>
+      <path d='M170 18 c6 0 10 4 10 9 c0 7 -10 13 -10 13 c0 0 -10 -6 -10 -13 c0 -5 4 -9 10 -9 z'/>
+      <path d='M20 80 L36 80 L36 92 L28 92 L24 98 L24 92 L20 92 Z'/>
+      <path d='M70 85 l14 -14 l6 6 l-14 14 l-8 2 z'/>
+      <circle cx='130' cy='88' r='7'/><circle cx='142' cy='84' r='4'/>
+      <path d='M190 76 c6 0 10 4 10 9 c0 7 -10 13 -10 13 c0 0 -10 -6 -10 -13 c0 -5 4 -9 10 -9 z'/>
+      <path d='M30 140 l5 11 l12 2 l-9 8 l2 12 l-10 -6 l-10 6 l2 -12 l-9 -8 l12 -2 z'/>
+      <path d='M90 145 L106 145 L106 157 L98 157 L94 163 L94 157 L90 157 Z'/>
+      <circle cx='150' cy='150' r='9'/><path d='M142 150 l6 6 l10 -14' stroke-width='2'/>
+      <path d='M205 138 l14 -14 l6 6 l-14 14 l-8 2 z'/>
+      <path d='M15 200 c6 0 10 4 10 9 c0 7 -10 13 -10 13 c0 0 -10 -6 -10 -13 c0 -5 4 -9 10 -9 z'/>
+      <circle cx='75' cy='205' r='7'/><circle cx='87' cy='201' r='4'/>
+      <path d='M130 195 l5 11 l12 2 l-9 8 l2 12 l-10 -6 l-10 6 l2 -12 l-9 -8 l12 -2 z'/>
+      <path d='M195 198 L211 198 L211 210 L203 210 L199 216 L199 210 L195 210 Z'/>
+    </g>
+  </svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
 function applyWallpaper(wp) {
   const bg = document.getElementById('caBg'); if(!bg) return;
-  if(wp==='default'||!wp){ bg.style.backgroundImage=''; bg.style.backgroundColor=''; }
-  else if(wp.startsWith('#')){ bg.style.backgroundImage='none'; bg.style.backgroundColor=wp; }
-  else if(wp.startsWith('data:')||wp.startsWith('http')){
-    bg.style.backgroundImage=`url(${wp})`; bg.style.backgroundSize='cover'; bg.style.backgroundPosition='center';
+  bg.style.backgroundImage=''; bg.style.backgroundColor=''; bg.style.backgroundSize=''; bg.style.backgroundPosition='';
+  if(wp==='default'||!wp){ return; }
+  if(wp.startsWith('doodle:')){
+    const color=wp.slice(7)||'#1a3a5c';
+    bg.style.backgroundColor=color;
+    bg.style.backgroundImage=`url("${doodlePatternURI()}")`;
+    bg.style.backgroundSize='240px 240px'; bg.style.backgroundPosition='center';
+    return;
+  }
+  if(wp.startsWith('#')){ bg.style.backgroundColor=wp; return; }
+  if(wp.startsWith('data:')||wp.startsWith('http')){
+    bg.style.backgroundImage=`url("${wp}")`; bg.style.backgroundSize='cover'; bg.style.backgroundPosition='center';
   }
 }
 loadPrefs();
@@ -210,6 +260,9 @@ function fmtDate(ts){
 }
 function fmtFullDate(ts){return new Date(ts*1000).toLocaleDateString('en',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+// Keeps inherently-LTR content (phone numbers, @usernames, numeric IDs, URLs) reading
+// left-to-right even when the surrounding document is dir="rtl" (Unicode bidi isolation).
+function ltr(s){ return s==null||s==='' ? '' : `<bdi dir="ltr">${esc(s)}</bdi>`; }
 function linkify(text){return esc(text).replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--text-link);text-decoration:none">$1</a>')}
 
 /* ════════════════════════════════════════════════════════
@@ -217,8 +270,9 @@ function linkify(text){return esc(text).replace(/(https?:\/\/[^\s<>"]+)/g,'<a hr
 ════════════════════════════════════════════════════════ */
 S.avatarCache = new Map(); // peerId -> dataURL | null (null = confirmed no photo)
 S.avatarInFlight = new Set();
-let _avatarQueue = [], _avatarActive = 0;
-const AVATAR_CONCURRENCY = 4;
+let _avatarBatchPending = new Map(); // peerId -> [onLoaded, ...]
+let _avatarBatchTimer = null;
+const AVATAR_BATCH_DEBOUNCE_MS = 25; // collects everything queued in the same render pass into one request
 
 function avatarBlock(peerId, name, extraAttrs=''){
   // Returns the inner HTML for an avatar circle: initials shown immediately,
@@ -229,28 +283,38 @@ function avatarBlock(peerId, name, extraAttrs=''){
   return `<span class="av-fallback" data-avatar-peer="${peerId}" data-avatar-name="${esc(name)}" ${extraAttrs} style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${col}">${txt}</span>`;
 }
 function queueAvatarLoad(peerId, onLoaded){
-  if (!peerId || S.avatarCache.has(peerId) || S.avatarInFlight.has(peerId)) {
-    if (S.avatarCache.has(peerId) && S.avatarCache.get(peerId)) onLoaded?.(S.avatarCache.get(peerId));
+  if (!peerId) return;
+  if (S.avatarCache.has(peerId)) {
+    const cached = S.avatarCache.get(peerId);
+    if (cached) onLoaded?.(cached);
     return;
   }
+  if (!_avatarBatchPending.has(peerId)) _avatarBatchPending.set(peerId, []);
+  if (onLoaded) _avatarBatchPending.get(peerId).push(onLoaded);
   S.avatarInFlight.add(peerId);
-  _avatarQueue.push({ peerId, onLoaded });
-  pumpAvatarQueue();
+  if (!_avatarBatchTimer) _avatarBatchTimer = setTimeout(flushAvatarBatch, AVATAR_BATCH_DEBOUNCE_MS);
 }
-function pumpAvatarQueue(){
-  while (_avatarActive < AVATAR_CONCURRENCY && _avatarQueue.length) {
-    const job = _avatarQueue.shift();
-    _avatarActive++;
-    api('avatar', { peerId: job.peerId }).then(res=>{
-      const photo = res?.photo || null;
-      S.avatarCache.set(job.peerId, photo);
-      S.avatarInFlight.delete(job.peerId);
-      if (photo) job.onLoaded?.(photo);
-    }).catch(()=>{ S.avatarCache.set(job.peerId, null); S.avatarInFlight.delete(job.peerId); })
-      .finally(()=>{ _avatarActive--; pumpAvatarQueue(); });
+async function flushAvatarBatch(){
+  _avatarBatchTimer = null;
+  const pending = _avatarBatchPending;
+  _avatarBatchPending = new Map();
+  const peerIds = [...pending.keys()];
+  if (!peerIds.length) return;
+  try{
+    const res = await api('avatars-batch', { peerIds });
+    const avatars = res?.avatars || {};
+    for (const id of peerIds){
+      const photo = avatars[id] ?? null;
+      S.avatarCache.set(id, photo);
+      S.avatarInFlight.delete(id);
+      if (photo) (pending.get(id)||[]).forEach(cb=>cb(photo));
+    }
+  }catch(_){
+    for (const id of peerIds){ S.avatarCache.set(id, null); S.avatarInFlight.delete(id); }
   }
 }
 function hydrateAvatars(root=document){
+  if(!root) return;
   root.querySelectorAll('[data-avatar-peer]').forEach(el=>{
     const peerId = el.dataset.avatarPeer;
     if (!peerId) return;
@@ -331,7 +395,7 @@ function buildApp(){
           ${IC.settings}<span data-i18n="nav_settings">Settings</span>
         </button>
         <button class="sb-nav-btn" data-nav="profile" id="navProfile" aria-label="Profile" aria-current="false">
-          ${IC.person}<span data-i18n="nav_profile">Profile</span>
+          <span class="nav-self-av" id="navSelfAv">${S.user?avatarBlock(S.user.id,[S.user.firstName,S.user.lastName].filter(Boolean).join(' ')):IC.person}</span><span data-i18n="nav_profile">Profile</span>
         </button>
       </nav>
     </div>
@@ -447,6 +511,7 @@ function buildApp(){
 
   applyWallpaper(S.wallpaper);
   applyI18n();
+  if(S.user) hydrateAvatars($('navSelfAv'));
   bindEvents();
 }
 
@@ -469,7 +534,7 @@ async function initApp(){
     $('drawerAv').innerHTML=avatarBlock(S.user.id, name);
     hydrateAvatars($('drawerAv'));
     $('drawerName').textContent=name||'Unknown';
-    $('drawerUser').textContent=S.user.username?'@'+S.user.username:S.user.phone||'';
+    $('drawerUser').innerHTML=S.user.username?ltr('@'+S.user.username):ltr(S.user.phone||'');
   }
   $('loadingScreen').style.display='none';
   $('appWrap').classList.remove('hidden');
@@ -550,6 +615,7 @@ function renderMessages(chatId){
   const chat=S.dialogs.find(c=>c.id===chatId);
   const isGroup=chat&&(chat.type==='group'||chat.type==='channel');
   area.innerHTML='';
+  S.renderedMsgIds[chatId]=new Set(msgs.map(m=>m.id));
   let lastDate=null,lastSender=null,lastOut=null;
   msgs.forEach(msg=>{
     const msgDate=new Date(msg.date*1000).toDateString();
@@ -570,20 +636,20 @@ function appendMsgEl(msg, isGroup, isConsec=false, scroll=true){
   row.dataset.id=msg.id;
   let avHtml='';
   if(!msg.out&&isGroup){
-    if(!isConsec&&msg.senderName){avHtml=`<div class="msg-av">${avatarBlock(msg.senderId||msg.senderName, msg.senderName)}</div>`;}
+    if(!isConsec&&msg.senderName){avHtml=`<div class="msg-av" style="cursor:pointer" data-open-profile="${esc(msg.senderId||'')}" data-open-profile-name="${esc(msg.senderName)}">${avatarBlock(msg.senderId||msg.senderName, msg.senderName)}</div>`;}
     else avHtml='<div class="msg-av invisible"></div>';
   }
   let senderHtml='';
   if(!msg.out&&isGroup&&!isConsec&&msg.senderName){
     const c=aColor(msg.senderName);
-    senderHtml=`<div class="bubble-sender" style="color:${c}">${esc(msg.senderName)}</div>`;
+    senderHtml=`<div class="bubble-sender" style="color:${c};cursor:pointer" data-open-profile="${esc(msg.senderId||'')}" data-open-profile-name="${esc(msg.senderName)}">${esc(msg.senderName)}</div>`;
   }
   let replyHtml='';
   if(msg.replyToMsgId){
     const orig=(S.messages[S.activeChat]||[]).find(m=>m.id===msg.replyToMsgId);
     if(orig){
       const rColor=msg.out?'rgba(0,100,0,.7)':'var(--blue)';
-      replyHtml=`<div class="bubble-reply" style="border-color:${rColor}" onclick="scrollToMsg(${orig.id})">
+      replyHtml=`<div class="bubble-reply" style="border-color:${rColor}" onclick="scrollToMsg('${orig.id}')">
         <div class="bubble-reply-name" style="color:${rColor}">${orig.out?(S.user?.firstName||'You'):esc(orig.senderName||'')}</div>
         <div class="bubble-reply-text">${esc(orig.text?.slice(0,80)||'[media]')}</div>
       </div>`;
@@ -601,6 +667,13 @@ function appendMsgEl(msg, isGroup, isConsec=false, scroll=true){
       </div>
     </div>`;
   row.addEventListener('contextmenu', e=>msgCtxMenu(e,msg));
+  row.querySelectorAll('[data-open-profile]').forEach(el=>{
+    el.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      const pid=el.dataset.openProfile, pname=el.dataset.openProfileName;
+      if(pid) openUserProfile(pid, pname);
+    });
+  });
   area.appendChild(row);
   hydrateAvatars(row);
   if(scroll) area.scrollTop=area.scrollHeight;
@@ -610,22 +683,48 @@ function scrollToMsg(id){
   if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
-/* ── SEND ──────────────────────────────────────────────── */
+/* ── SEND (with optimistic UI + safe reconciliation, no duplicates) ──── */
+S.renderedMsgIds = S.renderedMsgIds || {}; // chatId -> Set of ids already shown in the DOM
+function renderedSetFor(chatId){
+  if(!S.renderedMsgIds[chatId]) S.renderedMsgIds[chatId]=new Set();
+  return S.renderedMsgIds[chatId];
+}
 async function sendMsg(){
   const inp=$('msgInput'),text=inp.value.trim();
   if(!text||!S.activeChat) return;
+  const chatId=S.activeChat;
   inp.value=''; inp.style.height='auto'; cancelReply();
-  const tmp={id:Date.now(),text,date:Math.floor(Date.now()/1000),out:true,read:false,replyToMsgId:S.replyTo?.id||null};
-  if(!S.messages[S.activeChat]) S.messages[S.activeChat]=[];
-  S.messages[S.activeChat].push(tmp);
-  const chat=S.activeChatObj,isGroup=chat&&(chat.type==='group'||chat.type==='channel');
+  const tmpId='tmp_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  const tmp={id:tmpId,text,date:Math.floor(Date.now()/1000),out:true,read:false,replyToMsgId:S.replyTo?.id||null,pending:true};
+  if(!S.messages[chatId]) S.messages[chatId]=[];
+  S.messages[chatId].push(tmp);
+  renderedSetFor(chatId).add(tmpId);
+  const chat=S.dialogs.find(d=>d.id===chatId),isGroup=chat&&(chat.type==='group'||chat.type==='channel');
   appendMsgEl(tmp, isGroup);
   if(chat){chat.message=text;chat.date=tmp.date;chat.lastOut=true;} renderDialogs();
-  const res=await api('send',{chatId:S.activeChat,text,replyToId:S.replyTo?.id||null});
-  if(res.error) toast('⚠️ '+res.error);
+
+  const res=await api('send',{chatId,text,replyToId:tmp.replyToMsgId||null});
+  if(res.error){
+    toast('⚠️ '+res.error);
+    const row=q(`.msg-row[data-id="${tmpId}"]`);
+    if(row){ row.style.opacity='.5'; row.title='Failed to send'; }
+    return;
+  }
+  // Reconcile: swap the temporary local id for the real Telegram message id,
+  // and advance lastMsgIds so the next poll never re-adds this same message.
+  const realId = res.message?.id;
+  if(realId!=null){
+    const arr=S.messages[chatId]||[];
+    const idx=arr.findIndex(m=>m.id===tmpId);
+    if(idx!==-1){ arr[idx].id=realId; arr[idx].pending=false; }
+    const row=q(`.msg-row[data-id="${tmpId}"]`);
+    if(row) row.dataset.id=realId;
+    const set=renderedSetFor(chatId); set.delete(tmpId); set.add(realId);
+    S.lastMsgIds[chatId]=Math.max(S.lastMsgIds[chatId]||0, Number(realId)||0);
+  }
 }
 
-/* ── POLLING ─────────────────────────────────────────── */
+/* ── POLLING (de-duplicated against anything already rendered) ───────── */
 function startPolling(){
   if(S.pollTimer) clearInterval(S.pollTimer);
   S.pollTimer=setInterval(async()=>{
@@ -633,10 +732,11 @@ function startPolling(){
     try{
       const res=await api('messages',{chatId:S.activeChat,limit:5}); if(res.error||!res.messages?.length) return;
       const lastId=S.lastMsgIds[S.activeChat]||0;
-      const newMsgs=res.messages.filter(m=>m.id>lastId); if(!newMsgs.length) return;
+      const seen=renderedSetFor(S.activeChat);
+      const newMsgs=res.messages.filter(m=>m.id>lastId && !seen.has(m.id)); if(!newMsgs.length) return;
       const chat=S.activeChatObj,isGroup=chat&&(chat.type==='group'||chat.type==='channel');
-      newMsgs.forEach(m=>{S.messages[S.activeChat].push(m);appendMsgEl(m,isGroup);});
-      S.lastMsgIds[S.activeChat]=newMsgs[newMsgs.length-1].id;
+      newMsgs.forEach(m=>{S.messages[S.activeChat].push(m);seen.add(m.id);appendMsgEl(m,isGroup);});
+      S.lastMsgIds[S.activeChat]=Math.max(lastId, newMsgs[newMsgs.length-1].id);
     }catch(_){}
   },3000);
 }
@@ -744,15 +844,21 @@ function insertEmoji(em){
   inp.focus(); inp.selectionStart=inp.selectionEnd=pos+em.length; hideEmojiPanel();
 }
 function showEmojiPanel(){
-  buildEmojiPanel();const p=$('emojiPanel'),bar=q('.input-bar'),rect=bar.getBoundingClientRect();
-  p.style.bottom=(window.innerHeight-rect.top+4)+'px'; p.style.left='8px'; p.classList.remove('hidden');
+  buildEmojiPanel();
+  const p=$('emojiPanel'),btn=$('emojiBtn'),rect=btn.getBoundingClientRect(),isRtl=document.documentElement.dir==='rtl';
+  p.style.bottom=(window.innerHeight-rect.top+4)+'px';
+  if(isRtl){ p.style.right=Math.max(8,window.innerWidth-rect.right)+'px'; p.style.left='auto'; }
+  else     { p.style.left=Math.max(8,rect.left)+'px'; p.style.right='auto'; }
+  p.classList.remove('hidden');
 }
 function hideEmojiPanel(){$('emojiPanel')?.classList.add('hidden');}
 
 /* ── ATTACH MENU ──────────────────────────────────────── */
 function showAttachMenu(){
-  const menu=$('attachMenu'),bar=q('.input-bar'),rect=bar.getBoundingClientRect();
-  menu.style.bottom=(window.innerHeight-rect.top+4)+'px'; menu.style.left='52px';
+  const menu=$('attachMenu'),btn=$('attachBtn'),rect=btn.getBoundingClientRect(),isRtl=document.documentElement.dir==='rtl';
+  menu.style.bottom=(window.innerHeight-rect.top+4)+'px';
+  if(isRtl){ menu.style.right=Math.max(8,window.innerWidth-rect.right)+'px'; menu.style.left='auto'; }
+  else     { menu.style.left=Math.max(8,rect.left)+'px'; menu.style.right='auto'; }
   menu.innerHTML=`
     <button class="attach-item" onclick="toast('Camera (not available in web)');hideAttach()">
       <div class="attach-icon" style="background:#E3F2FD;color:#1565C0">${IC.camera}</div>Camera
@@ -808,10 +914,55 @@ function openRp(page){
   if(pages[page]) pages[page](); else renderSettings();
 }
 
+/* ── VIEW ANOTHER USER'S PROFILE (tap a sender in a group) ─────────── */
+async function openUserProfile(peerId, fallbackName){
+  $('rp').classList.add('open');
+  $('rpTitle').textContent=fallbackName||t('profile_title');
+  $('rpEdit').style.display='none';
+  $('rpBody').innerHTML=`
+    <div class="prof-cover">
+      <div class="prof-cover-overlay"></div>
+      <div class="prof-cover-info">
+        <div class="prof-av">${avatarBlock(peerId, fallbackName||'?')}</div>
+        <div class="prof-names"><div class="pn">${esc(fallbackName||'…')}</div><div class="pu" id="uvSub">…</div></div>
+      </div>
+    </div>
+    <div id="uvBody"><div class="msg-loading"><div class="spin2"></div></div></div>`;
+  hydrateAvatars($('rpBody'));
+
+  const res=await api('user-info',{peerId});
+  if(res.error || !res.user){
+    $('uvBody').innerHTML=`<div style="padding:16px;text-align:center;color:var(--text3);font-size:13.5px">
+      ${S.lang==='fa'?'جزئیات بیشتری برای این کاربر در دسترس نیست.':'No further details are available for this user.'}
+    </div>
+    <div style="padding:0 16px 16px">
+      <button onclick="tryOpenDirectChat('${peerId}')" style="width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:11px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit">${S.lang==='fa'?'ارسال پیام':'Send Message'}</button>
+    </div>`;
+    return;
+  }
+  const u=res.user, name=[u.firstName,u.lastName].filter(Boolean).join(' ')||fallbackName||'Unknown';
+  $('uvSub').textContent = u.bot ? (S.lang==='fa'?'بات':'bot') : (u.username?('@'+u.username):(S.lang==='fa'?'کاربر تلگرام':'Telegram user'));
+  let rows='';
+  if(u.username) rows+=`<div class="info-row" onclick="navigator.clipboard.writeText('@${esc(u.username)}').then(()=>toast('Copied'))"><span class="info-icon">${IC.person}</span><div class="info-info"><div class="info-val">${ltr('@'+u.username)}</div><div class="info-lbl">${S.lang==='fa'?'نام کاربری':'Username'}</div></div><span class="info-action">${IC.copy}</span></div>`;
+  if(u.phone) rows+=`<div class="info-row"><span class="info-icon">${IC.call}</span><div class="info-info"><div class="info-val">${ltr('+'+u.phone)}</div><div class="info-lbl">${S.lang==='fa'?'شماره تلفن':'Phone'}</div></div></div>`;
+  if(u.about) rows+=`<div class="info-row"><span class="info-icon">${IC.info}</span><div class="info-info"><div class="info-val">${esc(u.about)}</div><div class="info-lbl">${S.lang==='fa'?'بیوگرافی':'Bio'}</div></div></div>`;
+  if(u.premium) rows+=`<div class="info-row"><span class="info-icon" style="color:var(--gold)">${IC.star}</span><div class="info-info"><div class="info-val">${S.lang==='fa'?'کاربر پرمیوم':'Premium User'}</div></div></div>`;
+  $('uvBody').innerHTML=`
+    <div class="info-section">${rows || `<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">${S.lang==='fa'?'اطلاعات عمومی بیشتری موجود نیست':'No further public info available'}</div>`}</div>
+    <div style="padding:16px">
+      <button onclick="tryOpenDirectChat('${peerId}')" style="width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:11px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit">${S.lang==='fa'?'ارسال پیام':'Send Message'}</button>
+    </div>`;
+}
+function tryOpenDirectChat(peerId){
+  const existing=S.dialogs.find(d=>d.id===String(peerId));
+  if(existing){ openChat(existing.id); $('rp').classList.remove('open'); return; }
+  toast(S.lang==='fa'?'برای شروع چت خصوصی، از لیست مخاطبین استفاده کنید':'Open a direct chat with this person from your Contacts list');
+}
+
 /* ── CHAT INFO ──────────────────────────────────────────── */
 function renderChatInfo(){
   const chat=S.activeChatObj; if(!chat){renderSettings();return;}
-  $('rpTitle').textContent='Info';
+  $('rpTitle').textContent=t('title_info');
   $('rpBody').innerHTML=`
     <div class="prof-cover">
       <div class="prof-cover-overlay"></div>
@@ -852,8 +1003,8 @@ function renderSettings(){
         <div class="prof-av">${avatarBlock(u.id, name)}</div>
         <div class="prof-names">
           <div class="pn">${esc(name)}</div>
-          <div class="pu">${u.username?'@'+u.username:''}</div>
-          <div class="pp">${u.phone?'+'+u.phone:''}</div>
+          <div class="pu">${u.username?ltr('@'+u.username):''}</div>
+          <div class="pp">${u.phone?ltr('+'+u.phone):''}</div>
         </div>
       </div>
     </div>
@@ -863,12 +1014,12 @@ function renderSettings(){
       </button>
       <div class="info-row">
         <span class="info-icon">${IC.id}</span>
-        <div class="info-info"><div class="info-val">${u.id||'—'}</div><div class="info-lbl">User ID</div></div>
+        <div class="info-info"><div class="info-val">${ltr(u.id||'—')}</div><div class="info-lbl">${S.lang==='fa'?'شناسه کاربری':'User ID'}</div></div>
         <span class="info-action" onclick="navigator.clipboard.writeText('${u.id||''}').then(()=>toast('ID copied'))">${IC.copy}</span>
       </div>
       <div class="info-row">
         <span class="info-icon">${IC.key}</span>
-        <div class="info-info"><div class="info-val">${esc(S.sessionLabel||detectLocal(S.session)||'Session')}</div><div class="info-lbl">Login Method</div></div>
+        <div class="info-info"><div class="info-val">${esc(S.sessionLabel||detectLocal(S.session)||'Session')}</div><div class="info-lbl">${S.lang==='fa'?'روش ورود':'Login Method'}</div></div>
       </div>
     </div>
     <div class="info-section">
@@ -925,9 +1076,10 @@ function renderSettings(){
 /* ── PROFILE ───────────────────────────────────────────── */
 function renderProfile(){
   const u=S.user||{},name=[u.firstName,u.lastName].filter(Boolean).join(' ')||'Unknown';
-  const username=u.username?'@'+u.username:'No username',phone=u.phone?'+'+u.phone:'No phone';
+  const username=u.username?ltr('@'+u.username):(S.lang==='fa'?'بدون نام کاربری':'No username');
+  const phone=u.phone?ltr('+'+u.phone):(S.lang==='fa'?'بدون شماره':'No phone');
   const sessionName=S.sessionLabel||detectLocal(S.session)||'Current session';
-  $('rpTitle').textContent='Profile';
+  $('rpTitle').textContent=t('profile_title');
   $('rpBody').innerHTML=`
     <div class="profile-screen">
       <section class="profile-hero">
@@ -935,71 +1087,71 @@ function renderProfile(){
         <div class="profile-hero-orb profile-hero-orb-b"></div>
         <div class="profile-hero-topline">
           <button class="profile-hero-settings" type="button" onclick="openRp('editProfile')" aria-label="Edit profile">${IC.edit}</button>
-          <span class="profile-online"><i></i> Account</span>
+          <span class="profile-online"><i></i> ${t('profile_account')}</span>
           <button class="profile-hero-settings" type="button" onclick="openRp('settings')" aria-label="Settings">${IC.settings}</button>
         </div>
         <div class="profile-hero-content">
           <div class="profile-avatar-wrap">
             <div class="profile-hero-avatar">${avatarBlock(u.id, name)}</div>
-            <span class="profile-avatar-online" title="Connected"></span>
+            <span class="profile-avatar-online" title="${t('profile_connected')}"></span>
           </div>
           <div class="profile-hero-name">${esc(name)}</div>
-          <div class="profile-hero-username">${esc(username)}</div>
-          <div class="profile-hero-phone">${esc(phone)}</div>
-          ${S.premium?'<span class="profile-premium-pill">✦ ZGRAM PREMIUM</span>':''}
+          <div class="profile-hero-username">${username}</div>
+          <div class="profile-hero-phone">${phone}</div>
+          ${S.premium?`<span class="profile-premium-pill">✦ ${t('profile_premium_badge')}</span>`:''}
         </div>
         <div class="profile-hero-footer">
-          <span>Zgram account</span>
-          <span class="profile-session-state"><i></i> Connected</span>
+          <span>${t('profile_zgram_account')}</span>
+          <span class="profile-session-state"><i></i> ${t('profile_connected')}</span>
         </div>
       </section>
       <div class="profile-action-grid">
         <button class="profile-action-tile" onclick="openRp('settings')">
-          <span class="profile-action-icon pa-blue">${IC.settings}</span><b>Settings</b>
+          <span class="profile-action-icon pa-blue">${IC.settings}</span><b>${t('tile_settings')}</b>
         </button>
         <button class="profile-action-tile" onclick="openRp('appearance')">
-          <span class="profile-action-icon pa-violet">${IC.palette}</span><b>Appearance</b>
+          <span class="profile-action-icon pa-violet">${IC.palette}</span><b>${t('tile_appearance')}</b>
         </button>
         <button class="profile-action-tile" onclick="openRp('backup')">
-          <span class="profile-action-icon pa-green">${IC.download}</span><b>Export</b>
+          <span class="profile-action-icon pa-green">${IC.download}</span><b>${t('tile_export')}</b>
         </button>
         <button class="profile-action-tile" onclick="openRp('premium')">
-          <span class="profile-action-icon pa-gold">${IC.star}</span><b>Premium</b>
+          <span class="profile-action-icon pa-gold">${IC.star}</span><b>${t('tile_premium')}</b>
         </button>
       </div>
-      <div class="profile-section-heading">Personal information</div>
+      <div class="profile-section-heading">${S.lang==='fa'?'اطلاعات شخصی':'Personal information'}</div>
       <section class="profile-info-card">
         <div class="profile-info-row">
           <span class="profile-info-icon pi-blue">${IC.call}</span>
-          <div class="profile-info-copy"><b>${esc(phone)}</b><small>Phone number</small></div>
+          <div class="profile-info-copy"><b>${phone}</b><small>${S.lang==='fa'?'شماره تلفن':'Phone number'}</small></div>
         </div>
         <div class="profile-info-row">
           <span class="profile-info-icon pi-violet">${IC.person}</span>
-          <div class="profile-info-copy"><b>${esc(username)}</b><small>Username</small></div>
+          <div class="profile-info-copy"><b>${username}</b><small>${S.lang==='fa'?'نام کاربری':'Username'}</small></div>
         </div>
         <div class="profile-info-row">
           <span class="profile-info-icon pi-green">${IC.id}</span>
-          <div class="profile-info-copy"><b>${esc(u.id||'—')}</b><small>Telegram ID</small></div>
+          <div class="profile-info-copy"><b>${ltr(u.id||'—')}</b><small>${S.lang==='fa'?'شناسه تلگرام':'Telegram ID'}</small></div>
           <button class="profile-copy-btn" type="button" onclick="navigator.clipboard.writeText('${String(u.id||'').replace(/'/g,"\\'")}').then(()=>toast('ID copied')).catch(()=>toast('Copy unavailable'))" aria-label="Copy ID">${IC.copy}</button>
         </div>
       </section>
-      <div class="profile-section-heading">Zgram</div>
+      <div class="profile-section-heading">${t('profile_zgram_section')}</div>
       <section class="profile-menu-card">
         <button class="profile-menu-row" onclick="openRp('contacts')">
           <span class="profile-menu-icon pmi-green">${IC.people}</span>
-          <span><b>Contacts</b><small>People in your address book</small></span><i>›</i>
+          <span><b>${t('settings_contacts')}</b><small>${t('profile_contacts_sub')}</small></span><i>›</i>
         </button>
         <button class="profile-menu-row" onclick="openRp('sessions')">
           <span class="profile-menu-icon pmi-blue">${IC.phone}</span>
-          <span><b>Devices</b><small>${esc(sessionName)}</small></span><i>›</i>
+          <span><b>${t('profile_devices')}</b><small>${esc(sessionName)}</small></span><i>›</i>
         </button>
         <button class="profile-menu-row" onclick="openRp('notifications')">
           <span class="profile-menu-icon pmi-orange">${IC.bell}</span>
-          <span><b>Notifications and sounds</b><small>Message alerts</small></span><i>›</i>
+          <span><b>${t('profile_notif')}</b><small>${t('profile_notif_sub')}</small></span><i>›</i>
         </button>
         <button class="profile-menu-row" onclick="openRp('backup')">
           <span class="profile-menu-icon pmi-violet">${IC.download}</span>
-          <span><b>Data and storage</b><small>Export chats and account data</small></span><i>›</i>
+          <span><b>${t('profile_data')}</b><small>${t('profile_data_sub')}</small></span><i>›</i>
         </button>
       </section>
       <div class="profile-credit"><a href="https://t.me/zanshin_channel" target="_blank" rel="noopener">t.me/zanshin_channel</a></div>
@@ -1012,10 +1164,15 @@ function renderAppearance(){
   $('rpTitle').textContent='Appearance';
   const themeColors=['#2AABEE','#1a8dc8','#4CAF50','#E53935','#9C27B0','#FF9800','#00BCD4','#607D8B','#795548','#E91E63','#3F51B5','#009688'];
   const wallpapers=[
-    {id:'default',label:'Default',color:'#E6EBF0'},{id:'#1a1a2e',label:'Dark Blue',color:'#1a1a2e'},
-    {id:'#0d2137',label:'Navy',color:'#0d2137'},{id:'#1a3a2e',label:'Forest',color:'#1a3a2e'},
-    {id:'#2d1b33',label:'Purple',color:'#2d1b33'},{id:'#1a0a0a',label:'Dark Red',color:'#1a0a0a'},
+    {id:'default',label:'Default',color:'#E6EBF0',doodle:false},
+    {id:'doodle:#0d2137',label:'Navy Doodle',color:'#0d2137',doodle:true},
+    {id:'doodle:#1a3a5c',label:'Blue Doodle',color:'#1a3a5c',doodle:true},
+    {id:'doodle:#2d1b33',label:'Purple Doodle',color:'#2d1b33',doodle:true},
+    {id:'doodle:#1a3a2e',label:'Forest Doodle',color:'#1a3a2e',doodle:true},
+    {id:'#1a1a2e',label:'Dark Blue',color:'#1a1a2e',doodle:false},
+    {id:'#1a0a0a',label:'Dark Red',color:'#1a0a0a',doodle:false},
   ];
+  const customWallpaper = (S.wallpaper||'').startsWith('data:') ? S.wallpaper : null;
   const fontSizes=[{id:'small',label:'Small',px:'13px'},{id:'medium',label:'Medium',px:'14px'},{id:'large',label:'Large',px:'16px'},{id:'xlarge',label:'X-Large',px:'18px'}];
   $('rpBody').innerHTML=`
     <div class="info-section">
@@ -1036,11 +1193,20 @@ function renderAppearance(){
     </div>
     <div class="section-hdr">Chat Wallpaper</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px">
-      ${wallpapers.map(w=>`<div onclick="setWallpaper('${w.id}')" style="background:${w.color};border-radius:12px;padding:14px 8px;cursor:pointer;border:3px solid ${S.wallpaper===w.id?'var(--blue)':'transparent'};text-align:center;font-size:12.5px;color:#fff;transition:all .2s;min-height:60px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px">${w.label}${S.wallpaper===w.id?'<div style="width:18px;height:18px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff">✓</div>':''}</div>`).join('')}
+      ${wallpapers.map(w=>{
+        const sel=S.wallpaper===w.id;
+        const bgImg=w.doodle?`background-image:url(${doodlePatternURI()});background-size:48px 48px;`:'';
+        return `<div onclick="setWallpaper('${w.id}')" style="background-color:${w.color};${bgImg}border-radius:12px;padding:14px 6px;cursor:pointer;border:3px solid ${sel?'var(--blue)':'transparent'};text-align:center;font-size:11.5px;color:#fff;transition:all .2s;min-height:64px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.5);position:relative">
+          ${w.label}${sel?'<div style="width:18px;height:18px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">✓</div>':''}
+        </div>`;
+      }).join('')}
+      ${customWallpaper?`<div onclick="setWallpaper(S.wallpaper)" style="background-image:url('${customWallpaper}');background-size:cover;background-position:center;border-radius:12px;padding:14px 6px;cursor:pointer;border:3px solid var(--blue);text-align:center;font-size:11.5px;color:#fff;min-height:64px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.6);position:relative">
+        Custom<div style="width:18px;height:18px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">✓</div>
+      </div>`:''}
     </div>
     <div style="padding:0 16px 20px">
-      <button onclick="$('wpUpload').click()" style="width:100%;padding:10px;border:2px dashed var(--border);border-radius:10px;background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;font-family:inherit;transition:all .2s">
-        Upload Custom Wallpaper
+      <button onclick="$('wpUpload').click()" style="width:100%;padding:10px;border:2px dashed var(--border);border-radius:10px;background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px">
+        <span class="backup-cat-icon" style="width:18px;height:18px;display:flex">${IC.photo}</span> ${S.lang==='fa'?'انتخاب از گالری':'Choose from Gallery'}
       </button>
       <input type="file" id="wpUpload" accept="image/*" style="display:none" onchange="uploadWallpaper(this)"/>
     </div>`;
@@ -1213,7 +1379,7 @@ async function cyclePrivacy(key){
   S.privacy[key]=next; renderPrivacy();
 }
 async function renderBlocked(){
-  $('rpTitle').textContent='Blocked Users';
+  $('rpTitle').textContent=t('title_blocked');
   $('rpBody').innerHTML='<div class="msg-loading"><div class="spin2"></div> Loading…</div>';
   const res=await api('blocked');
   if(res.error){ $('rpBody').innerHTML=`<div style="padding:28px;text-align:center;color:var(--red);font-size:13.5px">${esc(res.error)}</div>`; return; }
@@ -1223,7 +1389,7 @@ async function renderBlocked(){
     const name=[u.firstName,u.lastName].filter(Boolean).join(' ')||u.username||'Unknown';
     return `<div class="contact-item">
       <div class="contact-av">${avatarBlock(u.id,name)}</div>
-      <div class="contact-info"><div class="contact-name">${esc(name)}</div><div class="contact-phone">${u.username?'@'+u.username:''}</div></div>
+      <div class="contact-info"><div class="contact-name">${esc(name)}</div><div class="contact-phone">${u.username?ltr('@'+u.username):''}</div></div>
       <button onclick="unblockUser('${u.id}')" style="background:var(--blue-light);color:var(--blue);border:none;padding:6px 14px;border-radius:14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600">Unblock</button>
     </div>`;
   }).join('');
@@ -1295,7 +1461,7 @@ async function renderFolders(){
 
 /* ── NOTIFICATIONS ──────────────────────────────────────── */
 function renderNotifications(){
-  $('rpTitle').textContent='Notifications & Sounds';
+  $('rpTitle').textContent=t('title_notifications');
   $('rpBody').innerHTML=`
     <div class="info-section">
       <div class="tog-row">
@@ -1331,7 +1497,7 @@ function renderNotifications(){
 
 /* ── PREMIUM ─────────────────────────────────────────────── */
 function renderPremium(){
-  $('rpTitle').textContent='Zgram Premium';
+  $('rpTitle').textContent=t('title_premium');
   const features=[
     {icon:'📁',name:'Increased File Size',desc:'Upload files up to 4 GB'},
     {icon:'✨',name:'Animated Emoji',desc:'Send animated emoji in chats'},
@@ -1382,7 +1548,7 @@ function fmtLastActive(ts){
   return new Date(ts*1000).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
 }
 async function renderSessions(){
-  $('rpTitle').textContent='Active Sessions';
+  $('rpTitle').textContent=t('title_sessions');
   $('rpBody').innerHTML=`<div class="msg-loading"><div class="spin2"></div> Loading sessions…</div>`;
 
   const res = await api('sessions');
@@ -1411,7 +1577,7 @@ async function renderSessions(){
       </div>
       <div class="session-card-meta">
         <span>${fmtLastActive(s.dateActive)}</span>
-        <span>${esc(s.country||'')}${s.ip?' · '+esc(s.ip):''}</span>
+        <span>${esc(s.country||'')}${s.ip?' · '+ltr(s.ip):''}</span>
       </div>
     </div>`;
 
@@ -1481,7 +1647,7 @@ async function terminateAllSessions(){
 
 /* ── CONTACTS ──────────────────────────────────────────── */
 async function renderContacts(){
-  $('rpTitle').textContent='Contacts';
+  $('rpTitle').textContent=t('title_contacts');
   $('rpBody').innerHTML=`<div class="msg-loading"><div class="spin2"></div> Loading contacts…</div>`;
   const res=await api('contacts');
   let contacts=res.contacts||[];
@@ -1498,7 +1664,7 @@ async function renderContacts(){
       <div class="contact-av">${avatarBlock(c.id, c.name)}</div>
       <div class="contact-info">
         <div class="contact-name">${esc(c.name)}</div>
-        <div class="contact-phone">${c.phone?'+'+c.phone:c.username?'@'+c.username:'Telegram'}</div>
+        <div class="contact-phone">${c.phone?ltr('+'+c.phone):c.username?ltr('@'+c.username):'Telegram'}</div>
       </div>
     </div>`;
   }
@@ -1519,7 +1685,7 @@ const BACKUP_CATS=[
   {key:'bot',     label:'Bots',          icon:IC.chat},
 ];
 function renderBackup(){
-  $('rpTitle').textContent='Backup & Export';
+  $('rpTitle').textContent=t('title_backup');
   window._msgLimit = window._msgLimit ?? 100;
   window._bkMediaMB = window._bkMediaMB ?? S.autoDownloadMaxMB ?? 10;
 
@@ -1673,13 +1839,13 @@ async function startBackup(){
   exportBtn.disabled=false; exportBtn.textContent='Export as HTML'; toast('Backup exported successfully!');
 }
 
-/* ── BACKUP HTML BUILDER — categorized, with real media & devices ──── */
+/* ── BACKUP HTML BUILDER — a real mini "app" with neon glow & animation ──── */
 function typeLabel(type){ return type==='channel'?'Channel':type==='group'?'Group':type==='bot'?'Bot':'Private'; }
 function typeBadgeSVG(type){
-  if(type==='channel') return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M12 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 1c-1.1 0-2 .9-2 2v4h-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2v3H8v-4c0-1.1-.9-2-2-2s-2 .9-2 2v6h16v-6c0-1.1-.9-2-2-2z"/></svg>';
-  if(type==='group')   return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
-  if(type==='bot')     return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg>';
-  return '<svg viewBox="0 0 24 24" width="13" height="13" style="vertical-align:-2px;margin-right:3px;fill:#8a93a0"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
+  if(type==='channel') return '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 1c-1.1 0-2 .9-2 2v4h-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2v3H8v-4c0-1.1-.9-2-2-2s-2 .9-2 2v6h16v-6c0-1.1-.9-2-2-2z"/></svg>';
+  if(type==='group')   return '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
+  if(type==='bot')     return '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3z"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
 }
 function mediaBlockHTML(m, e2){
   if(m.mediaData){
@@ -1693,82 +1859,115 @@ function mediaBlockHTML(m, e2){
   if(m.media) return `<div class="msg-file-skip">${m.media.kind==='photo'?'Photo':m.media.kind==='video'?'Video':m.media.kind==='audio'?'Audio':'File'} not included${m.media.fileName?': '+e2(m.media.fileName):''}</div>`;
   return '';
 }
+function avatarColorFor(name){
+  const COLORS=['#E53935','#D81B60','#8E24AA','#5E35B1','#3949AB','#1E88E5','#039BE5','#00ACC1','#00897B','#43A047','#7CB342','#FB8C00'];
+  let h=0; for(const c of String(name||'')) h=(h*31+c.charCodeAt(0))&0xffff;
+  return COLORS[h%COLORS.length];
+}
 function buildBackupHTML({user,chats,chatMessages,contacts,sessions,exportDate,msgLimit}){
   const e2=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   sessions = sessions || [];
   const totalMediaIncluded = chatMessages.reduce((a,c)=>a+c.messages.filter(m=>m.mediaData).length,0);
+  const totalMessages = chatMessages.reduce((a,c)=>a+c.messages.length,0);
 
-  const chatListHTML=chats.length?`
-    <section class="section">
-      <h2>Chat List (${chats.length})</h2>
-      <table>
-        <tr><th>#</th><th>Name</th><th>Type</th><th>Unread</th><th>Last Message</th><th>Last Active</th></tr>
-        ${chats.map((c,i)=>`<tr>
-          <td>${i+1}</td>
-          <td><strong>${e2(c.name)}</strong></td>
-          <td>${typeBadgeSVG(c.type)}${typeLabel(c.type)}</td>
-          <td>${c.unreadCount||0}</td>
-          <td>${e2(c.message||'').slice(0,60)}</td>
-          <td>${c.date?new Date(c.date*1000).toLocaleString():''}</td>
-        </tr>`).join('')}
-      </table>
-    </section>`:'';
+  // Build one "chat module" per conversation: a self-contained screen that looks
+  // and feels like opening that chat inside the real app (own header, own bubbles).
+  const catMeta = { user:{label:'Private Chats',icon:'user'}, group:{label:'Groups',icon:'group'}, channel:{label:'Channels',icon:'channel'}, bot:{label:'Bots',icon:'bot'} };
+  const catOrder = ['user','group','channel','bot'];
+  const byCat = {}; chatMessages.forEach(cm=>{ const t=cm.chat.type||'user'; (byCat[t]=byCat[t]||[]).push(cm); });
 
-  const contactsHTML=contacts.length?`
-    <section class="section">
-      <h2>Contacts (${contacts.length})</h2>
-      <div class="contact-grid">
-        ${contacts.map(c=>`
-          <div class="contact-card">
-            <div class="avatar" style="background:${['#E53935','#1E88E5','#43A047','#8E24AA','#F4511E'][Math.abs((c.name||'').charCodeAt(0)||0)%5]}">${(c.name||'?')[0].toUpperCase()}</div>
-            <div><strong>${e2(c.name)}</strong><br><small>${c.phone?'+'+c.phone:c.username?'@'+c.username:''}</small></div>
-          </div>`).join('')}
-      </div>
-    </section>`:'';
+  let navHTML = '';
+  let screensHTML = '';
+  let firstId = null;
+  catOrder.forEach(cat=>{
+    const group = byCat[cat]; if(!group || !group.length) return;
+    navHTML += `<div class="nav-cat-label">${catMeta[cat].label}</div>`;
+    group.forEach(({chat,messages})=>{
+      const chatUid = 'chat_' + String(chat.id).replace(/[^a-zA-Z0-9]/g,'_');
+      if(!firstId) firstId = chatUid;
+      const col = avatarColorFor(chat.name);
+      const lastMsg = messages[messages.length-1];
+      const preview = lastMsg ? (lastMsg.text || (lastMsg.media ? '📎 Media' : '')) : '';
+      navHTML += `
+        <button class="nav-item" data-target="${chatUid}" onclick="zOpenChat('${chatUid}')">
+          <span class="nav-av" style="background:${col}">${e2((chat.name||'?')[0].toUpperCase())}</span>
+          <span class="nav-info">
+            <span class="nav-name">${e2(chat.name)}</span>
+            <span class="nav-preview">${e2((preview||'').slice(0,42))}</span>
+          </span>
+          <span class="nav-count">${messages.length}</span>
+        </button>`;
 
-  const sessionsHTML = sessions.length?`
-    <section class="section">
-      <h2>Devices & Active Sessions (${sessions.length})</h2>
-      <table>
-        <tr><th>App</th><th>Device</th><th>Location</th><th>Last Active</th><th></th></tr>
-        ${sessions.map(s=>`<tr>
-          <td><strong>${e2(s.appName||'Unknown')}</strong> ${e2(s.appVersion||'')}</td>
-          <td>${e2(s.deviceModel||'')} · ${e2(s.platform||'')} ${e2(s.systemVersion||'')}</td>
-          <td>${e2(s.country||'')} ${s.ip?'· '+e2(s.ip):''}</td>
-          <td>${s.dateActive?new Date(s.dateActive*1000).toLocaleString():''}</td>
-          <td>${s.current?'<span class="cur-badge">Current</span>':''}</td>
-        </tr>`).join('')}
-      </table>
-    </section>`:'';
-
-  // Group chats by category for a sectioned table of contents
-  const catOrder=[['user','Private Chats'],['group','Groups'],['channel','Channels'],['bot','Bots']];
-  const byCat = {};
-  chatMessages.forEach(cm=>{ const t=cm.chat.type||'user'; (byCat[t]=byCat[t]||[]).push(cm); });
-
-  const msgsHTML = catOrder.map(([type,label])=>{
-    const group=byCat[type]; if(!group || !group.length) return '';
-    const chatsHtml = group.map(({chat,messages})=>{
-      const msgs=messages.map(m=>{
-        const isOut=m.out,sender=isOut?user.name:(m.senderName||chat.name);
+      const msgsHtml = messages.map((m,i)=>{
+        const isOut=m.out, sender=isOut?user.name:(m.senderName||chat.name);
         const time=new Date(m.date*1000).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
         const date=new Date(m.date*1000).toLocaleDateString('en',{month:'short',day:'numeric'});
-        return `<div class="message ${isOut?'out':'in'}">
-          <div class="msg-bubble">
-            ${!isOut?`<div class="msg-sender">${e2(sender)}</div>`:''}
+        const sCol = avatarColorFor(sender);
+        return `<div class="zmsg ${isOut?'out':'in'}" style="--d:${Math.min(i*18,600)}ms">
+          <div class="zbubble">
+            ${!isOut && (chat.type==='group'||chat.type==='channel') ?`<div class="zsender" style="color:${sCol}">${e2(sender)}</div>`:''}
             ${mediaBlockHTML(m, e2)}
-            ${m.text?`<div class="msg-text">${e2(m.text).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank">$1</a>')}</div>`:''}
-            <div class="msg-time">${date} ${time}${isOut?' ✓✓':''}</div>
+            ${m.text?`<div class="ztext">${e2(m.text).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<>"]+)/g,'<a href="$1" target="_blank">$1</a>')}</div>`:''}
+            <div class="ztime">${date} ${time}${isOut?' <span class="zticks">✓✓</span>':''}</div>
           </div>
         </div>`;
       }).join('');
-      return `<div class="chat-block">
-        <h3>${typeBadgeSVG(chat.type)}${e2(chat.name)}</h3>
-        <div class="chat-box">${msgs||'<p class="no-msgs">No messages</p>'}</div>
-      </div>`;
-    }).join('');
-    return `<section class="section"><h2>${label} (${group.length})</h2>${chatsHtml}</section>`;
-  }).join('');
+
+      screensHTML += `
+      <section class="chat-screen" id="${chatUid}">
+        <header class="chat-screen-hdr">
+          <button class="csh-back" onclick="zCloseChat()" aria-label="Back">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <span class="csh-av" style="background:${col}">${e2((chat.name||'?')[0].toUpperCase())}</span>
+          <span class="csh-name">${e2(chat.name)} ${typeBadgeSVG(chat.type)}</span>
+        </header>
+        <div class="chat-screen-body">${msgsHtml || '<p class="no-msgs">No messages</p>'}</div>
+      </section>`;
+    });
+  });
+
+  const chatListHTML = chats.length ? `
+    <section class="panel" data-reveal>
+      <h2><span class="dot"></span>Chat List <em>${chats.length}</em></h2>
+      <div class="tbl-wrap"><table>
+        <tr><th>Name</th><th>Type</th><th>Unread</th><th>Last Message</th><th>Last Active</th></tr>
+        ${chats.map(c=>`<tr>
+          <td><strong>${e2(c.name)}</strong></td>
+          <td class="muted">${typeBadgeSVG(c.type)} ${typeLabel(c.type)}</td>
+          <td>${c.unreadCount||0}</td>
+          <td class="muted">${e2(c.message||'').slice(0,50)}</td>
+          <td class="muted">${c.date?new Date(c.date*1000).toLocaleString():''}</td>
+        </tr>`).join('')}
+      </table></div>
+    </section>` : '';
+
+  const contactsHTML = contacts.length ? `
+    <section class="panel" data-reveal>
+      <h2><span class="dot"></span>Contacts <em>${contacts.length}</em></h2>
+      <div class="contact-grid">
+        ${contacts.map(c=>`
+          <div class="contact-card">
+            <span class="cc-av" style="background:${avatarColorFor(c.name)}">${e2((c.name||'?')[0].toUpperCase())}</span>
+            <div><strong>${e2(c.name)}</strong><br><small class="muted">${c.phone?'+'+e2(c.phone):c.username?'@'+e2(c.username):''}</small></div>
+          </div>`).join('')}
+      </div>
+    </section>` : '';
+
+  const sessionsHTML = sessions.length ? `
+    <section class="panel" data-reveal>
+      <h2><span class="dot gold"></span>Devices &amp; Active Sessions <em>${sessions.length}</em></h2>
+      <div class="tbl-wrap"><table>
+        <tr><th>App</th><th>Device</th><th>Location</th><th>Last Active</th><th></th></tr>
+        ${sessions.map(s=>`<tr>
+          <td><strong>${e2(s.appName||'Unknown')}</strong> <span class="muted">${e2(s.appVersion||'')}</span></td>
+          <td class="muted">${e2(s.deviceModel||'')} · ${e2(s.platform||'')} ${e2(s.systemVersion||'')}</td>
+          <td class="muted">${e2(s.country||'')} ${s.ip?'· '+e2(s.ip):''}</td>
+          <td class="muted">${s.dateActive?new Date(s.dateActive*1000).toLocaleString():''}</td>
+          <td>${s.current?'<span class="cur-badge">Current</span>':''}</td>
+        </tr>`).join('')}
+      </table></div>
+    </section>` : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1777,74 +1976,218 @@ function buildBackupHTML({user,chats,chatMessages,contacts,sessions,exportDate,m
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Zgram Backup — ${e2(user.name)}</title>
 <style>
+:root{
+  --bg:#0a0e17; --bg2:#0f1420; --card:#131a28; --card2:#171f30;
+  --neon:#2ad8ff; --neon2:#7b5cff; --neon3:#ff5ca8; --green:#31ff9c;
+  --text:#eaf2ff; --text2:#8ea0bf; --text3:#546padd; --border:rgba(255,255,255,.08);
+  --glow:0 0 18px rgba(42,216,255,.35); --glow-soft:0 0 24px rgba(123,92,255,.25);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#E6EBF0;color:#111;font-size:14px}
-.hero{background:linear-gradient(135deg,#2AABEE,#1a8dc8);color:#fff;padding:36px 24px;text-align:center}
-.hero-logo{font-size:52px;margin-bottom:10px}
-.hero h1{font-size:30px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
-.hero .sub{opacity:.85;font-size:14px}
-.stats{display:flex;gap:16px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-.stat{background:rgba(255,255,255,.18);border-radius:14px;padding:12px 22px;text-align:center;backdrop-filter:blur(8px)}
-.stat .n{font-size:24px;font-weight:800}.stat .l{font-size:12px;opacity:.8;margin-top:2px}
-.container{max-width:900px;margin:0 auto;padding:24px 16px}
-.section{background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-.section > h2{font-size:17px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;gap:8px}
-.chat-block{margin-bottom:22px}
-.chat-block:last-child{margin-bottom:0}
-.chat-block h3{font-size:15px;font-weight:700;margin-bottom:10px;color:#222;display:flex;align-items:center}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:#f8f9fa;padding:10px 12px;text-align:left;font-weight:600;border-bottom:2px solid #e9ecef;color:#495057}
-td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:#f8f9fa}
-.cur-badge{background:#31A24C;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px}
-.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.contact-card{display:flex;align-items:center;gap:12px;padding:12px;background:#f8f9fa;border-radius:12px}
-.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
-.chat-box{display:flex;flex-direction:column;gap:4px;padding:14px;background:#DAE2EA;border-radius:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Ccircle cx='13' cy='13' r='1' fill='%23ccc' opacity='.4'/%3E%3Ccircle cx='39' cy='39' r='1' fill='%23ccc' opacity='.4'/%3E%3C/svg%3E")}
-.message{display:flex;margin-bottom:2px}
-.message.out{justify-content:flex-end}
-.message.in{justify-content:flex-start}
-.msg-bubble{max-width:72%;padding:8px 12px 6px;border-radius:4px 18px 18px 18px;box-shadow:0 1px 2px rgba(0,0,0,.1);word-break:break-word}
-.message.out .msg-bubble{background:#EEFFDE;border-radius:18px 4px 18px 18px}
-.message.in .msg-bubble{background:#fff}
-.msg-sender{font-size:12px;font-weight:600;color:#2AABEE;margin-bottom:3px}
-.msg-text{font-size:14px;line-height:1.5}
-.msg-text a{color:#168ACD}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse 800px 500px at 10% -10%, rgba(123,92,255,.18), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 110% 10%, rgba(42,216,255,.14), transparent 60%),
+    var(--bg);
+  color:var(--text); font-size:14px; min-height:100vh;
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--neon),var(--neon2));border-radius:5px;box-shadow:0 0 8px rgba(42,216,255,.5)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--neon3),var(--neon2))}
+* { scrollbar-width:thin; scrollbar-color:var(--neon) rgba(255,255,255,.05); }
+
+/* ── HERO ─────────────────────────────────────────── */
+.hero{position:relative;padding:48px 24px 36px;text-align:center;overflow:hidden;border-bottom:1px solid var(--border)}
+.hero::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(circle at 20% 30%, rgba(42,216,255,.12), transparent 40%),
+  radial-gradient(circle at 80% 70%, rgba(255,92,168,.1), transparent 40%);
+  pointer-events:none;animation:driftBg 14s ease-in-out infinite alternate}
+@keyframes driftBg{from{transform:translate(0,0)}to{transform:translate(2%,-2%)}}
+.hero-logo{font-size:46px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(42,216,255,.6));animation:floaty 3.4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero h1{
+  font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.5px;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--neon),var(--neon2) 50%,var(--neon3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:200% auto;animation:shine 5s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.hero .sub{color:var(--text2);font-size:13.5px}
+.stats{display:flex;gap:14px;justify-content:center;margin-top:24px;flex-wrap:wrap;position:relative}
+.stat{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;
+  padding:14px 22px;text-align:center;backdrop-filter:blur(10px);min-width:84px;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--glow);border-color:rgba(42,216,255,.4)}
+.stat .n{font-size:24px;font-weight:800;color:#fff;text-shadow:0 0 12px rgba(42,216,255,.5)}
+.stat .l{font-size:11px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+
+/* ── LAYOUT: app-like two-pane navigator ─────────────── */
+.container{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+.app-shell{
+  display:grid;grid-template-columns:300px 1fr;gap:16px;
+  background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.4),var(--glow-soft);margin-bottom:22px;min-height:560px;
+}
+.app-nav{background:var(--card2);border-right:1px solid var(--border);overflow-y:auto;max-height:720px}
+.nav-cat-label{font-size:11px;font-weight:700;color:var(--neon);text-transform:uppercase;letter-spacing:.6px;padding:14px 16px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;
+  cursor:pointer;text-align:left;color:var(--text);transition:background .15s;border-radius:0;
+}
+.nav-item:hover{background:rgba(255,255,255,.04)}
+.nav-item.active{background:rgba(42,216,255,.1);box-shadow:inset 3px 0 0 var(--neon)}
+.nav-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}
+.nav-info{flex:1;min-width:0;text-align:left}
+.nav-name{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-preview{display:block;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-count{font-size:10.5px;color:var(--text2);background:rgba(255,255,255,.06);border-radius:10px;padding:2px 7px;flex-shrink:0}
+
+.app-main{position:relative;min-height:560px;max-height:720px;overflow:hidden}
+.app-placeholder{display:flex;align-items:center;justify-content:center;height:100%;min-height:560px;color:var(--text2);flex-direction:column;gap:10px}
+.app-placeholder svg{width:56px;height:56px;opacity:.25;fill:var(--neon)}
+
+.chat-screen{
+  display:none;flex-direction:column;height:100%;min-height:560px;max-height:720px;
+  animation:screenIn .35s cubic-bezier(.4,0,.2,1);
+}
+.chat-screen.open{display:flex}
+@keyframes screenIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+.chat-screen-hdr{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:linear-gradient(135deg,rgba(42,216,255,.14),rgba(123,92,255,.1));
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.csh-back{background:none;border:none;color:var(--text);cursor:pointer;display:flex;padding:4px;border-radius:50%;transition:background .15s}
+.csh-back:hover{background:rgba(255,255,255,.08)}
+.csh-back svg{fill:currentColor}
+.csh-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.csh-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:4px}
+.csh-name svg{fill:var(--text2)}
+.chat-screen-body{
+  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:3px;
+  background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:22px 22px;
+}
+.no-msgs{text-align:center;color:var(--text2);padding:40px}
+
+.zmsg{display:flex;margin-bottom:2px;opacity:0;animation:msgIn .45s ease forwards;animation-delay:var(--d,0ms)}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.zmsg.out{justify-content:flex-end}
+.zmsg.in{justify-content:flex-start}
+.zbubble{
+  max-width:72%;padding:9px 13px 7px;border-radius:4px 16px 16px 16px;word-break:break-word;
+  border:1px solid var(--border);backdrop-filter:blur(6px);
+}
+.zmsg.in .zbubble{background:rgba(255,255,255,.045)}
+.zmsg.out .zbubble{background:linear-gradient(135deg,rgba(42,216,255,.18),rgba(123,92,255,.14));border-radius:16px 4px 16px 16px;box-shadow:0 0 16px rgba(42,216,255,.08)}
+.zsender{font-size:12.5px;font-weight:700;margin-bottom:3px}
+.ztext{font-size:14px;line-height:1.5;color:var(--text)}
+.ztext a{color:var(--neon)}
+.ztime{font-size:10.5px;color:var(--text2);text-align:right;margin-top:4px}
+.zticks{color:var(--neon)}
 .msg-media{margin:2px 0 6px;border-radius:10px;overflow:hidden}
 .msg-media img,.msg-media video{max-width:100%;max-height:320px;display:block;border-radius:10px}
 .msg-media audio{width:100%;min-width:220px}
-.msg-file{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.04);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none;color:inherit}
+.msg-file{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none;color:inherit;border:1px solid var(--border)}
 .mf-icon{font-size:22px}
-.mf-info b{display:block;font-size:13px;color:#111}
-.mf-info small{font-size:11.5px;color:#777}
-.msg-file-skip{font-size:12px;color:#999;font-style:italic;margin-bottom:6px;padding:6px 8px;background:rgba(0,0,0,.03);border-radius:8px}
-.msg-time{font-size:11px;color:rgba(0,0,0,.35);text-align:right;margin-top:4px}
-.message.out .msg-time{color:rgba(0,80,0,.5)}
-.no-msgs{text-align:center;color:#999;padding:20px;font-size:14px}
-footer{text-align:center;padding:24px;color:#999;font-size:13px;border-top:1px solid #e9ecef;margin-top:8px}
-footer a{color:#2AABEE;text-decoration:none}
-@media(max-width:600px){.stats{gap:8px}.stat{padding:10px 16px}.section{padding:14px}.chat-box{padding:10px}.msg-bubble{max-width:88%}table{font-size:11.5px}td,th{padding:7px 6px}}
+.mf-info b{display:block;font-size:13px}
+.mf-info small{font-size:11.5px;color:var(--text2)}
+.msg-file-skip{font-size:11.5px;color:var(--text2);font-style:italic;margin-bottom:6px;padding:6px 8px;background:rgba(255,255,255,.03);border-radius:8px}
+
+/* ── PANELS (chat list / contacts / sessions) ─────────── */
+.panel{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:18px;
+  opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;
+}
+.panel.in-view{opacity:1;transform:translateY(0)}
+.panel h2{font-size:15.5px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);display:inline-block}
+.dot.gold{background:#ffcf5c;box-shadow:0 0 8px #ffcf5c}
+.panel h2 em{font-style:normal;color:var(--text2);font-weight:500;font-size:13px;margin-left:4px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:480px}
+th{text-align:left;padding:9px 10px;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top}
+tr:hover td{background:rgba(255,255,255,.025)}
+.muted{color:var(--text2)}
+.cur-badge{background:var(--green);color:#042;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:10px;box-shadow:0 0 10px rgba(49,255,156,.4)}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.contact-card{display:flex;align-items:center;gap:10px;padding:11px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;transition:border-color .2s}
+.contact-card:hover{border-color:rgba(42,216,255,.3)}
+.cc-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+
+footer{text-align:center;padding:28px 16px;color:var(--text2);font-size:12.5px}
+footer a{color:var(--neon);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:760px){
+  .app-shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .app-nav{max-height:280px;border-right:none;border-bottom:1px solid var(--border)}
+  .zbubble{max-width:86%}
+}
 </style>
 </head>
 <body>
 <div class="hero">
   <div class="hero-logo">⚡</div>
   <h1>Zgram Backup</h1>
-  <div class="sub">Account: ${e2(user.name)} ${user.username?'(@'+e2(user.username)+')':''}</div>
-  <div class="sub" style="margin-top:4px">Exported: ${exportDate}</div>
+  <div class="sub">Account: ${e2(user.name)} ${user.username?'(@'+e2(user.username)+')':''} · Exported ${exportDate}</div>
   <div class="stats">
     <div class="stat"><div class="n">${chats.length||chatMessages.length}</div><div class="l">Chats</div></div>
-    <div class="stat"><div class="n">${chatMessages.reduce((a,c)=>a+c.messages.length,0)}</div><div class="l">Messages</div></div>
-    <div class="stat"><div class="n">${totalMediaIncluded}</div><div class="l">Media Files</div></div>
+    <div class="stat"><div class="n">${totalMessages}</div><div class="l">Messages</div></div>
+    <div class="stat"><div class="n">${totalMediaIncluded}</div><div class="l">Media</div></div>
     <div class="stat"><div class="n">${contacts.length}</div><div class="l">Contacts</div></div>
     ${sessions.length?`<div class="stat"><div class="n">${sessions.length}</div><div class="l">Devices</div></div>`:''}
   </div>
 </div>
 <div class="container">
-  ${chatListHTML}${contactsHTML}${sessionsHTML}${msgsHTML}
+  ${screensHTML ? `
+  <div class="app-shell">
+    <nav class="app-nav">${navHTML}</nav>
+    <main class="app-main">
+      <div class="app-placeholder" id="appPlaceholder">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Select a chat to open it — just like in the app</span>
+      </div>
+      ${screensHTML}
+    </main>
+  </div>` : ''}
+  ${chatListHTML}${contactsHTML}${sessionsHTML}
 </div>
 <footer>Generated by <strong>Zgram</strong> · <a href="https://t.me/zanshin_channel">t.me/zanshin_channel</a></footer>
+<script>
+function zOpenChat(id){
+  document.querySelectorAll('.chat-screen').forEach(function(s){ s.classList.remove('open'); });
+  document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if(el){
+    el.classList.add('open');
+    var ph = document.getElementById('appPlaceholder'); if(ph) ph.style.display='none';
+    var btn = document.querySelector('.nav-item[data-target="'+id+'"]'); if(btn) btn.classList.add('active');
+    // Re-trigger the staggered message entrance animation each time a chat is opened
+    el.querySelectorAll('.zmsg').forEach(function(m){ m.style.animation='none'; void m.offsetHeight; m.style.animation=''; });
+    var body = el.querySelector('.chat-screen-body'); if(body) body.scrollTop = body.scrollHeight;
+  }
+}
+function zCloseChat(){
+  document.querySelectorAll('.chat-screen').forEach(function(s){ s.classList.remove('open'); });
+  document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.remove('active'); });
+  var ph = document.getElementById('appPlaceholder'); if(ph) ph.style.display='flex';
+}
+${firstId ? `zOpenChat('${firstId}');` : ''}
+// Fade sections in as they scroll into view
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting) en.target.classList.add('in-view'); });
+  }, {threshold:.12});
+  document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+} else {
+  document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('in-view'); });
+}
+</script>
 </body>
 </html>`;
 }

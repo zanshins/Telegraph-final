@@ -57,16 +57,16 @@ img{max-width:100%;display:block}
 
 /* ── BOTTOM NAV — Liquid Glass floating pill (Telegram Android 2026) ── */
 .sb-nav-wrap{
-  flex-shrink:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  flex-shrink:0;padding:6px 14px calc(8px + env(safe-area-inset-bottom,0px));
   background:transparent;display:flex;justify-content:center;
 }
 .sb-nav{
-  display:flex;width:100%;max-width:420px;
+  display:flex;width:100%;max-width:340px;
   background:rgba(255,255,255,.72);
   backdrop-filter:blur(20px) saturate(1.6);
   -webkit-backdrop-filter:blur(20px) saturate(1.6);
   border:1px solid rgba(255,255,255,.5);
-  border-radius:26px;height:58px;padding:5px;gap:2px;
+  border-radius:22px;height:50px;padding:4px;gap:2px;
   box-shadow:0 4px 18px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
 }
 [data-dark] .sb-nav{
@@ -76,21 +76,25 @@ img{max-width:100%;display:block}
 }
 .sb-nav-btn{
   flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2px;border:none;background:none;cursor:pointer;color:var(--nav-inactive);
-  font-size:10px;font-weight:600;font-family:inherit;border-radius:20px;
+  gap:1px;border:none;background:none;cursor:pointer;color:var(--nav-inactive);
+  font-size:9px;font-weight:600;font-family:inherit;border-radius:16px;
   z-index:1;transition:color .25s;overflow:hidden;
 }
 .sb-nav-btn::before{
-  content:'';position:absolute;inset:3px;border-radius:18px;
+  content:'';position:absolute;inset:2px;border-radius:14px;
   background:linear-gradient(135deg,var(--blue),var(--blue-dark));
   opacity:0;transform:scale(.7);transition:opacity .25s cubic-bezier(.4,0,.2,1),transform .25s cubic-bezier(.4,0,.2,1);
   z-index:-1;
 }
 .sb-nav-btn.on{color:#fff}
 .sb-nav-btn.on::before{opacity:1;transform:scale(1)}
-.sb-nav-btn svg{width:22px;height:22px;fill:currentColor;transition:fill .25s;position:relative}
+.sb-nav-btn svg{width:19px;height:19px;fill:currentColor;transition:fill .25s;position:relative}
 .sb-nav-btn span{line-height:1;position:relative}
 .sb-nav-btn:active{transform:scale(.95)}
+/* Profile tab shows the user's own real avatar photo instead of a generic icon */
+.sb-nav-btn .nav-self-av{width:19px;height:19px;border-radius:50%;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--nav-inactive);font-size:9px;font-weight:700;color:#fff}
+.sb-nav-btn.on .nav-self-av{box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.sb-nav-btn .nav-self-av img{width:100%;height:100%;object-fit:cover}
 
 /* ── CHAT LIST ITEMS ─────────────────────────────────── */
 .ci{display:flex;align-items:center;padding:8px 12px;cursor:pointer;gap:10px;position:relative;transition:background .12s}
@@ -451,7 +455,7 @@ img{max-width:100%;display:block}
 /* ── ANIMATIONS ─────────────────────────────────────────── */
 @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-.backup-cat-icon svg{width:20px;height:20px;fill:currentColor}
+.backup-cat-icon svg{width:100%;height:100%;fill:currentColor}
 
 /* ── POWER SAVING MODE ──────────────────────────────────── */
 [data-power-saving] *{transition-duration:0s!important;animation-duration:0s!important}
@@ -469,7 +473,7 @@ html[dir="rtl"] body{font-family:'Vazirmatn','Segoe UI',Tahoma,-apple-system,san
 html[dir="rtl"] .sb-hdr-title{padding-left:0;padding-right:4px;text-align:right}
 html[dir="rtl"] .ci-name,html[dir="rtl"] .ci-preview{text-align:right}
 html[dir="rtl"] .chat-hdr-info{text-align:right}
-html[dir="rtl"] .back-btn-mob svg,html[dir="rtl"] #backBtn svg{transform:scaleX(-1)}
+html[dir="rtl"] .back-btn-mob svg,html[dir="rtl"] #backBtn svg,html[dir="rtl"] .send-btn svg{transform:scaleX(-1)}
 html[dir="rtl"] .info-row,html[dir="rtl"] .tog-row,html[dir="rtl"] .menu-item,html[dir="rtl"] .contact-item,html[dir="rtl"] .profile-info-row,html[dir="rtl"] .profile-menu-row{text-align:right}
 html[dir="rtl"] .mi-arrow,html[dir="rtl"] .profile-menu-row i{transform:scaleX(-1)}
 html[dir="rtl"] .lbl,html[dir="rtl"] .inp,html[dir="rtl"] textarea{text-align:right}

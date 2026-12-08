@@ -370,6 +370,59 @@ app.post('/api/avatar', async (req, res) => {
   }
 });
 
+app.post('/api/avatars-batch', async (req, res) => {
+  const { sessionString, peerIds } = req.body;
+  if (!Array.isArray(peerIds) || !peerIds.length) return res.json({ avatars: {} });
+  const ids = [...new Set(peerIds)].slice(0, 60); // sane upper bound per request
+  try {
+    const c = await getClient(sessionString);
+    const cacheKeyFor = id => `${(sessionString || '').trim()}:${id}`;
+    const results = await Promise.all(ids.map(async id => {
+      const cacheKey = cacheKeyFor(id);
+      const hit = avatarCache.get(cacheKey);
+      if (hit && (Date.now() - hit.ts) < AVATAR_TTL_MS) return [id, hit.b64];
+      try {
+        const buf = await c.downloadProfilePhoto(id, { isBig: false });
+        const b64 = (buf && buf.length) ? `data:image/jpeg;base64,${buf.toString('base64')}` : null;
+        avatarCache.set(cacheKey, { b64, ts: Date.now() });
+        return [id, b64];
+      } catch (_) {
+        avatarCache.set(cacheKey, { b64: null, ts: Date.now() });
+        return [id, null];
+      }
+    }));
+    res.json({ avatars: Object.fromEntries(results) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ══════════════════════════════════════
+   USER INFO (for opening a profile from a
+   group/channel sender, like tapping a name
+   in the real Telegram app)
+══════════════════════════════════════ */
+app.post('/api/user-info', async (req, res) => {
+  const { sessionString, peerId } = req.body;
+  if (!peerId) return res.status(400).json({ error: 'peerId الزامی است' });
+  try {
+    const c = await getClient(sessionString);
+    const full = await c.invoke(new Api.users.GetFullUser({ id: peerId }));
+    const u = full.users?.[0] || {};
+    res.json({
+      user: {
+        id:        peerId.toString(),
+        firstName: u.firstName || '',
+        lastName:  u.lastName  || '',
+        username:  u.username  || '',
+        phone:     u.phone     || '',
+        about:     full.fullUser?.about || '',
+        bot:       !!u.bot,
+        verified:  !!u.verified,
+        premium:   !!u.premium,
+      },
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 /* ══════════════════════════════════════
    EDIT PROFILE (name / bio / photo)
 ══════════════════════════════════════ */
