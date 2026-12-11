@@ -42,6 +42,17 @@ const IC = {
   key:     `<svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>`,
   archive: `<svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>`,
   mute:    `<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>`,
+  globe:   `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.9 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>`,
+  file2:   `<svg viewBox="0 0 24 24"><path d="M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z"/></svg>`,
+  sparkle: `<svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6L12 2zm7 11l.9 2.7L22.5 17l-2.6.8L19 20.5l-.9-2.7L15.5 17l2.6-.8L19 13zM5 13l.7 2.1L8 16l-2.3.9L5 19l-.7-2.1L2 16l2.3-.9L5 13z"/></svg>`,
+  noads:   `<svg viewBox="0 0 24 24"><path d="M20.5 3.5L17 7H4c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h1l-2 2 1.4 1.4L21.9 4.9 20.5 3.5zM8 15H6v-4h2v4zm4.17 0H10l3-4h1.17l-3 4zM20 9v6c0 1.1-.9 2-2 2h-6l8-8z"/></svg>`,
+  bookmark:`<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`,
+  mic2:    `<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>`,
+  pin2:    `<svg viewBox="0 0 24 24"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>`,
+  themes:  `<svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>`,
+  speed:   `<svg viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></svg>`,
+  unlock:  `<svg viewBox="0 0 24 24"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg>`,
+  textlen: `<svg viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></svg>`,
   unmute:  `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`,
   camera:  `<svg viewBox="0 0 24 24"><path d="M12 15.2c-1.77 0-3.2-1.43-3.2-3.2 0-1.77 1.43-3.2 3.2-3.2 1.77 0 3.2 1.43 3.2 3.2 0 1.77-1.43 3.2-3.2 3.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/></svg>`,
   photo:   `<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`,
@@ -120,13 +131,26 @@ function setLanguage(lang){
   toast(lang==='fa' ? 'زبان به فارسی تغییر کرد' : 'Language set to English');
 }
 
+/* Zgram brand mark — a bold, rounded "Z" in a glass circle, used wherever
+   a placeholder app icon is needed (loading screen, empty state, login). */
+const ZGRAM_LOGO = `<svg viewBox="0 0 48 48" width="100%" height="100%">
+  <defs>
+    <linearGradient id="zg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4FC3F7"/>
+      <stop offset="100%" stop-color="#1a8dc8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="24" fill="url(#zg-grad)"/>
+  <path d="M15 16.5 C15 15.67 15.67 15 16.5 15 L30.5 15 C31.76 15 32.44 16.48 31.62 17.44 L19.8 31.3 C19.3 31.9 19.72 33 20.5 33 L32.5 33 C33.33 33 34 33.67 34 34.5 C34 35.33 33.33 36 32.5 36 L17.5 36 C16.26 36 15.57 34.55 16.36 33.58 L28.07 19.7 C28.56 19.1 28.14 18 27.37 18 L16.5 18 C15.67 18 15 17.33 15 16.5 Z" fill="#fff"/>
+</svg>`;
+
 /* ── STATE ─────────────────────────────────────────────── */
 const S = {
   session:null, user:null, dialogs:[], messages:{},
   activeChat:null, activeChatObj:null,
   replyTo:null, filter:'all', search:'',
   dark:false, premium:true,
-  themeColor:'#2AABEE', bubbleColor:'#EEFFDE', replyColor:'#2AABEE',
+  themeColor:'#2AABEE', bubbleColor:'#EEFFDE',
   wallpaper:'default', fontSize:'medium',
   pollTimer:null, lastMsgIds:{},
   sessions:[], contacts:[],
@@ -141,7 +165,6 @@ function loadPrefs() {
   S.premium     = localStorage.getItem('zg_premium')    !== '0';
   S.themeColor  = localStorage.getItem('zg_color')      || '#2AABEE';
   S.bubbleColor = localStorage.getItem('zg_bubble_color') || '#EEFFDE';
-  S.replyColor  = localStorage.getItem('zg_reply_color') || S.themeColor;
   S.wallpaper   = localStorage.getItem('zg_wallpaper')  || 'default';
   S.fontSize    = localStorage.getItem('zg_fontsize')   || 'medium';
   S.notifications = localStorage.getItem('zg_notif')   !== '0';
@@ -157,7 +180,7 @@ function loadPrefs() {
   document.documentElement.setAttribute('lang', S.lang);
   applyThemeColor(S.themeColor);
   document.documentElement.style.setProperty('--bg-bubble-out', S.bubbleColor);
-  document.documentElement.style.setProperty('--reply-accent', S.replyColor);
+  applyBubbleContrast(S.bubbleColor);
   applyFontSize(S.fontSize);
   applyWallpaper(S.wallpaper);
 }
@@ -166,7 +189,6 @@ function savePrefs() {
   localStorage.setItem('zg_premium', S.premium ? '1' : '0');
   localStorage.setItem('zg_color',      S.themeColor);
   localStorage.setItem('zg_bubble_color', S.bubbleColor);
-  localStorage.setItem('zg_reply_color', S.replyColor);
   localStorage.setItem('zg_wallpaper',  S.wallpaper);
   localStorage.setItem('zg_fontsize',   S.fontSize);
   localStorage.setItem('zg_notif',  S.notifications ? '1' : '0');
@@ -175,13 +197,29 @@ function savePrefs() {
   localStorage.setItem('zg_power_saving', S.powerSaving ? '1' : '0');
   localStorage.setItem('zg_autodl_mb', String(S.autoDownloadMaxMB));
 }
+// Relative luminance (WCAG-style) — tells us whether a color reads as "light" or "dark"
+// so we can always pick readable text/time/tick colors for it, regardless of what the
+// person chooses in the color picker.
+function relativeLuminance(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex||'')) return 1; // assume light on bad input, safest default
+  const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+  const lin=c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+  return 0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);
+}
+function applyBubbleContrast(hex){
+  const isDarkBubble = relativeLuminance(hex) < 0.5;
+  const root=document.documentElement.style;
+  root.setProperty('--bubble-out-text',     isDarkBubble ? '#ffffff' : '#000000');
+  root.setProperty('--bubble-out-text-dim', isDarkBubble ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.4)');
+  root.setProperty('--bubble-out-tick',     isDarkBubble ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.4)');
+}
 function applyThemeColor(hex) {
   if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
   const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
   document.documentElement.style.setProperty('--blue', hex);
   document.documentElement.style.setProperty('--blue-dark', `rgb(${Math.max(0,r-30)},${Math.max(0,g-30)},${Math.max(0,b-30)})`);
   document.documentElement.style.setProperty('--blue-light', `rgba(${r},${g},${b},.12)`);
-  document.documentElement.style.setProperty('--reply-accent', S.replyColor || hex);
+  document.documentElement.style.setProperty('--reply-accent', hex);
 }
 function applyFontSize(size) {
   const sizes = { small:'13px', medium:'14px', large:'16px', xlarge:'18px' };
@@ -359,7 +397,7 @@ function detectLocal(s){
 function buildApp(){
   document.body.innerHTML=`
 <div class="loading-screen" id="loadingScreen">
-  <div class="ls-logo">⚡</div>
+  <div class="ls-logo">${ZGRAM_LOGO}</div>
   <div class="ls-title">Zgram</div>
   <div class="spin2"></div>
   <div class="ls-sub" id="loadTxt">Connecting to Telegram…</div>
@@ -404,7 +442,7 @@ function buildApp(){
   <main class="ca" id="ca">
     <div class="ca-bg" id="caBg"></div>
     <div class="empty-state" id="emptyState">
-      <div class="empty-state-icon">⚡</div>
+      <div class="empty-state-icon">${ZGRAM_LOGO}</div>
       <h3>Zgram</h3>
       <p>Select a chat to start messaging<br><small style="color:var(--text3)">t.me/zanshin_channel</small></p>
     </div>
@@ -424,6 +462,12 @@ function buildApp(){
           <button class="ib" id="chatMoreBtn" title="More">${IC.more}</button>
         </div>
       </div>
+      <div class="chat-search-bar hidden" id="chatSearchBar">
+        <button class="ib" id="chatSearchClose" title="Close search">${IC.back}</button>
+        <input type="text" id="chatSearchInput" placeholder="Search in this chat…" autocomplete="off"/>
+        <div class="spin2 hidden" id="chatSearchSpin"></div>
+      </div>
+      <div class="chat-search-results hidden" id="chatSearchResults"></div>
       <div class="msgs" id="msgs"></div>
       <div class="reply-preview hidden" id="replyPreview">
         <div class="reply-preview-bar" id="replyBar" style="background:var(--blue)"></div>
@@ -559,7 +603,7 @@ function renderDialogs(filter=S.filter, search=S.search){
     const typeIco=ch.type==='channel'?IC_INLINE.channel:ch.type==='group'?IC_INLINE.group:ch.type==='bot'?IC_INLINE.bot:'';
     const badge=ch.unreadCount?`<span class="badge${ch.muted?' muted':''}">${ch.unreadCount>99?'99+':ch.unreadCount}</span>`:'';
     const pin=ch.pinned?`<span style="color:var(--text3)" title="Pinned">${IC.pin}</span>`:'';
-    const tick=ch.lastOut?`<span class="ci-tick${ch.read?' read':''}">✓✓</span>`:'';
+    const tick=ch.lastOut?(ch.read?`<span class="ci-tick read">✓✓</span>`:`<span class="ci-tick">✓</span>`):'';
     const timeClass=ch.unreadCount?'ci-time unread':'ci-time';
     const isActive=S.activeChat===ch.id;
     return `<div class="ci${isActive?' active':''}" data-id="${ch.id}" onclick="openChat('${ch.id}')" oncontextmenu="chatCtxMenu(event,'${ch.id}')">
@@ -655,7 +699,7 @@ function appendMsgEl(msg, isGroup, isConsec=false, scroll=true){
       </div>`;
     }
   }
-  const tick=msg.out?`<span class="msg-tick${msg.read?' read':''}">✓✓</span>`:'';
+  const tick=msg.out?(msg.read?`<span class="msg-tick read">✓✓</span>`:`<span class="msg-tick">✓</span>`):'';
   row.innerHTML=`${avHtml}
     <div class="bubble">
       <div class="bubble-inner">
@@ -724,21 +768,95 @@ async function sendMsg(){
   }
 }
 
-/* ── POLLING (de-duplicated against anything already rendered) ───────── */
+/* ── POLLING (de-duplicated, and also refreshes read-receipt ticks) ──── */
 function startPolling(){
   if(S.pollTimer) clearInterval(S.pollTimer);
   S.pollTimer=setInterval(async()=>{
     if(!S.activeChat) return;
     try{
-      const res=await api('messages',{chatId:S.activeChat,limit:5}); if(res.error||!res.messages?.length) return;
+      const res=await api('messages',{chatId:S.activeChat,limit:10}); if(res.error||!res.messages?.length) return;
       const lastId=S.lastMsgIds[S.activeChat]||0;
       const seen=renderedSetFor(S.activeChat);
-      const newMsgs=res.messages.filter(m=>m.id>lastId && !seen.has(m.id)); if(!newMsgs.length) return;
+      const newMsgs=res.messages.filter(m=>m.id>lastId && !seen.has(m.id));
       const chat=S.activeChatObj,isGroup=chat&&(chat.type==='group'||chat.type==='channel');
       newMsgs.forEach(m=>{S.messages[S.activeChat].push(m);seen.add(m.id);appendMsgEl(m,isGroup);});
-      S.lastMsgIds[S.activeChat]=Math.max(lastId, newMsgs[newMsgs.length-1].id);
+      if(newMsgs.length) S.lastMsgIds[S.activeChat]=Math.max(lastId, newMsgs[newMsgs.length-1].id);
+
+      // Flip ✓ -> ✓✓ (blue) on our own recent messages the instant the other side reads them
+      const arr=S.messages[S.activeChat]||[];
+      res.messages.forEach(m=>{
+        if(!m.out || !m.read) return;
+        const local=arr.find(x=>x.id===m.id);
+        if(local && !local.read){
+          local.read=true;
+          const row=q(`.msg-row[data-id="${m.id}"] .msg-tick`);
+          if(row){ row.textContent='✓✓'; row.classList.add('read'); }
+        }
+      });
     }catch(_){}
   },3000);
+}
+
+/* ── IN-CHAT SEARCH ──────────────────────────────────────── */
+function openChatSearch(){
+  if(!S.activeChat) return;
+  $('chatSearchBar').classList.remove('hidden');
+  $('chatSearchResults').classList.remove('hidden');
+  $('msgs').classList.add('hidden');
+  q('.input-bar').classList.add('hidden');
+  $('chatSearchResults').innerHTML=`<div class="chat-search-empty">${S.lang==='fa'?'برای جستجو در این گفتگو تایپ کنید':'Type to search in this chat'}</div>`;
+  $('chatSearchInput').value='';
+  $('chatSearchInput').focus();
+}
+function closeChatSearch(){
+  $('chatSearchBar').classList.add('hidden');
+  $('chatSearchResults').classList.add('hidden');
+  $('chatSearchResults').innerHTML='';
+  $('msgs').classList.remove('hidden');
+  q('.input-bar').classList.remove('hidden');
+}
+function highlightMatch(text, q){
+  const esc2=esc(text);
+  if(!q) return esc2;
+  const idx=esc2.toLowerCase().indexOf(esc(q).toLowerCase());
+  if(idx===-1) return esc2;
+  return esc2.slice(0,idx)+'<mark>'+esc2.slice(idx,idx+q.length)+'</mark>'+esc2.slice(idx+q.length);
+}
+async function runChatSearch(query){
+  const spin=$('chatSearchSpin'), results=$('chatSearchResults');
+  spin.classList.remove('hidden'); results.classList.remove('hidden');
+  const res=await api('search-messages',{chatId:S.activeChat, query, limit:30});
+  spin.classList.add('hidden');
+  if(res.error){ results.innerHTML=`<div class="chat-search-empty">${esc(res.error)}</div>`; return; }
+  const list=res.results||[];
+  if(!list.length){ results.innerHTML=`<div class="chat-search-empty">${S.lang==='fa'?'نتیجه‌ای پیدا نشد':'No messages found'}</div>`; return; }
+  results.innerHTML=list.map(m=>{
+    const sender=m.out?(S.user?.firstName||'You'):(m.senderName||'');
+    return `<div class="chat-search-result" onclick="jumpToSearchResult(${m.id})">
+      <div class="csr-top"><span>${esc(sender)}</span><span>${fmtDate(m.date)}</span></div>
+      <div class="csr-text">${highlightMatch(m.text||'[media]', query)}</div>
+    </div>`;
+  }).join('');
+}
+async function jumpToSearchResult(msgId){
+  closeChatSearch();
+  const existing=q(`.msg-row[data-id="${msgId}"]`);
+  if(existing){ scrollToMsg(msgId); existing.style.transition='background .3s'; existing.style.background='var(--blue-light)'; setTimeout(()=>{existing.style.background='';},1200); return; }
+  // Not currently loaded in the chat view — fetch a window of context around it and merge in.
+  const chatId=S.activeChat;
+  const res=await api('messages',{chatId, limit:40, offsetId: msgId+20});
+  if(res.error || !res.messages?.length){ toast('Could not load that message'); return; }
+  const existingIds=new Set((S.messages[chatId]||[]).map(m=>m.id));
+  const merged=[...(S.messages[chatId]||[])];
+  res.messages.forEach(m=>{ if(!existingIds.has(m.id)){ merged.push(m); existingIds.add(m.id); } });
+  merged.sort((a,b)=>a.id-b.id);
+  S.messages[chatId]=merged;
+  const chat=S.dialogs.find(d=>d.id===chatId);
+  renderMessages(chatId);
+  setTimeout(()=>{
+    const el=q(`.msg-row[data-id="${msgId}"]`);
+    if(el){ el.scrollIntoView({behavior:'auto',block:'center'}); el.style.transition='background .3s'; el.style.background='var(--blue-light)'; setTimeout(()=>{el.style.background='';},1200); }
+  }, 50);
 }
 
 /* ── REPLY ─────────────────────────────────────────────── */
@@ -809,39 +927,69 @@ function toggleMute(id){const c=S.dialogs.find(x=>x.id===id);if(c){c.muted=!c.mu
    EMOJI PANEL
 ════════════════════════════════════════════════════════ */
 const EMOJI_CATS={
-  '😀':['😀','😂','🥰','😍','😎','🤔','😴','😭','😡','🤯','🥳','😈','👻','😇','🤩','😏','😊','🙃','😉','🤗','😮','😲','🥹','😑','😶','🫡'],
-  '👍':['👍','👎','👏','🙌','🤝','🫶','✌️','🤞','👌','🤌','🫰','💪','🦾','🙏','✋','🖐','👋','🤙','🫵','☝️','👆','👇','👈','👉','💅','🤳'],
-  '❤️':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','❤️‍🔥','💔','💕','💞','💗','💓','💘','💝','💟','♥️','🫀','❣️'],
-  '🌸':['🌸','🌺','🌻','🌹','🌷','🌼','💐','🍀','🌿','🌱','🌳','🌲','🎋','🍁','🍂','🍃','🌾','☘️','🌵','🎍','🪴','🌴','🌊','🌙','⭐','☀️','🌈'],
-  '🍕':['🍕','🍔','🍟','🌮','🌯','🍜','🍣','🍱','🍰','🎂','🍩','🍪','🍫','🍬','🍭','🧁','☕','🧃','🥤','🍺','🥂','🍷','🧋','🍦','🥗','🍿'],
-  '✈️':['✈️','🚀','🚂','🚢','🏎️','🚗','🚕','🛸','🚁','🏠','🏰','🗼','🌍','🌟','⚡','🔥','💫','✨','🎉','🎊','🎁','🎈','🏆','💎','🔮','🎯'],
-  '📱':['📱','💻','🎮','🎧','📷','📺','⌚','🔑','🔒','💡','🔋','📚','✏️','🖊️','📌','🔗','💎','🏆','🎯','🧩','🎲','🃏','🎸','🎹','🎺','🎻'],
-  '🔥':['🔥','⚡','💫','✨','🌈','❄️','💥','🎉','🎊','🎁','🎈','💯','✅','❌','⚠️','💬','📢','🔔','📣','🏳','🚫','♻️','💲','💰','💳','🔐'],
+  smileys:['😀','😁','😂','🤣','😊','😇','🙂','🙃','😉','😍','🥰','😘','😋','😎','🤩','🥳','😏','😶','😐','😑','🤔','🤨','😴','😪','🥱','😮','😲','🥹','😭','😢','😡','🤬','🤯','😱','🥵','🥶','😷','🤒','🤕','🤢','🤮','🥴','😵','🤠','🥸','😈','👻','💀','🤖','🫡','🫠'],
+  people:['👍','👎','👏','🙌','🤝','🫶','✌️','🤞','👌','🤌','🫰','💪','🦾','🙏','✋','🖐','👋','🤙','🫵','☝️','👆','👇','👈','👉','💅','🤳','👀','👁️','👂','👃','🧠','🦷','👶','🧒','👦','👧','👨','👩','🧑','👴','👵','🧓'],
+  nature:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🦅','🦉','🦋','🐝','🐞','🌸','🌺','🌻','🌹','🌷','🌼','💐','🍀','🌿','🌱','🌳','🌲','🌴','🌵','🌙','⭐','☀️','🌈','❄️','🔥','💧','🌊'],
+  food:['🍏','🍎','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍕','🍔','🍟','🌭','🥪','🌮','🌯','🥗','🍜','🍣','🍱','🍰','🎂','🍩','🍪','🍫','🍬','🍭','☕','🍵','🧃','🥤','🍺','🍷','🧋','🍦','🍿'],
+  activity:['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🎯','🎮','🎲','🎳','🎸','🎹','🎺','🎻','🥁','🎨','🎭','🎪','🏆','🥇','🥈','🥉','🏅','🎖️','🎗️'],
+  travel:['✈️','🚀','🛸','🚁','🚂','🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🚚','🛵','🏍️','🚲','🛴','🚢','⛵','⚓','🗽','🗼','🏰','🏯','🏟️','🎡','🎢','🏖️','🏝️','🏔️','🌋','🏕️'],
+  objects:['📱','💻','⌨️','🖥️','🖨️','📷','📸','📹','🎥','📺','📻','🎧','⌚','📡','🔋','🔌','💡','🔦','🕯️','🪔','📚','📖','✏️','🖊️','📌','📎','✂️','🔑','🔒','🔓','🔨','🧲','🧪','🔭','🔬','🩺'],
+  symbols:['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💗','💓','💘','💝','✅','❌','❗','❓','⚠️','🚫','💯','🔞','📵','♻️','✴️','💲','🔱','⚛️','🕉️','☮️','✝️','☪️'],
+  flags:['🏁','🚩','🏳️','🏴','🏳️‍🌈','🏴‍☠️'],
 };
+const EMOJI_CAT_META=[
+  {key:'recent',   label:'Recently Used', icon:`<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.5 5H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>`},
+  {key:'smileys',  label:'Smileys & People', icon:`<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM8.5 9.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S10.83 11 10 11s-1.5-.67-1.5-1.5zm9 5c-.83 2.28-3 4-5.5 4s-4.67-1.72-5.5-4h11zM14 11c-.83 0-1.5-.67-1.5-1.5S13.17 8 14 8s1.5.67 1.5 1.5S14.83 11 14 11z"/></svg>`},
+  {key:'people',   label:'Gestures', icon:`<svg viewBox="0 0 24 24"><path d="M9 11.2V3.5C9 2.67 9.67 2 10.5 2s1.5.67 1.5 1.5V11h1V1.5c0-.83.67-1.5 1.5-1.5S16 .67 16 1.5V11h1V2.5c0-.83.67-1.5 1.5-1.5S20 1.67 20 2.5V13c0 2.76-2.24 5-5 5h-2.17c-.53 0-1.03-.21-1.41-.59L5.6 11.59c-.39-.39-.39-1.02 0-1.41.39-.39 1.03-.4 1.42-.01L9 11.2z"/></svg>`},
+  {key:'nature',   label:'Animals & Nature', icon:`<svg viewBox="0 0 24 24"><path d="M4.5 9.5C5.3 9.5 6 10.2 6 11s-.7 1.5-1.5 1.5S3 11.8 3 11s.7-1.5 1.5-1.5zm15 0c.8 0 1.5.7 1.5 1.5s-.7 1.5-1.5 1.5S18 11.8 18 11s.7-1.5 1.5-1.5zm-7.5-6c1.1 0 2 1.12 2 2.5S13.1 8.5 12 8.5s-2-1.12-2-2.5S10.9 3.5 12 3.5zM5.5 14c.83 0 1.5.9 1.5 2s-.67 2-1.5 2S4 17.1 4 16s.67-2 1.5-2zm13 0c.83 0 1.5.9 1.5 2s-.67 2-1.5 2-1.5-.9-1.5-2 .67-2 1.5-2zM12 12c2.5 0 7 1.5 7 5v2H5v-2c0-3.5 4.5-5 7-5z"/></svg>`},
+  {key:'food',     label:'Food & Drink', icon:`<svg viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg>`},
+  {key:'activity', label:'Activities', icon:`<svg viewBox="0 0 24 24"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>`},
+  {key:'travel',   label:'Travel & Places', icon:`<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2.5 1.5V22l4-1 4 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`},
+  {key:'objects',  label:'Objects', icon:`<svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>`},
+  {key:'symbols',  label:'Symbols', icon:`<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`},
+  {key:'flags',    label:'Flags', icon:`<svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>`},
+];
+const RECENT_EMOJI_KEY='zg_recent_emoji';
+function getRecentEmoji(){ try{ return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY)||'[]'); }catch(_){ return []; } }
+function addRecentEmoji(em){
+  let list=getRecentEmoji().filter(e=>e!==em);
+  list.unshift(em);
+  list=list.slice(0,32);
+  localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(list));
+}
 function buildEmojiPanel(){
-  const panel=$('emojiPanel'),cats=Object.keys(EMOJI_CATS);let activeCat=cats[0];
+  const panel=$('emojiPanel');
+  let activeCat = getRecentEmoji().length ? 'recent' : 'smileys';
   panel.innerHTML=`
     <div class="emoji-search-row"><input class="emoji-search-input" placeholder="Search emoji…" id="emojiSearch"/></div>
-    <div class="emoji-cats" id="emojiCats">${cats.map(c=>`<button class="emoji-cat-btn${c===activeCat?' on':''}" data-cat="${c}">${c}</button>`).join('')}</div>
-    <div class="emoji-grid" id="emojiGrid"></div>`;
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <div class="emoji-cats" id="emojiCats">${EMOJI_CAT_META.map(c=>`<button class="emoji-cat-btn${c.key===activeCat?' on':''}" data-cat="${c.key}" title="${c.label}" aria-label="${c.label}">${c.icon}</button>`).join('')}</div>`;
   function renderEmojis(cat,search=''){
     const grid=$('emojiGrid');
-    let list=search?Object.values(EMOJI_CATS).flat().filter(e=>e.includes(search)):EMOJI_CATS[cat]||[];
-    grid.innerHTML=list.map(em=>`<button class="emoji-btn" onclick="insertEmoji('${em}')">${em}</button>`).join('');
+    let list;
+    if(search) list=Object.values(EMOJI_CATS).flat().filter(e=>e.includes(search));
+    else if(cat==='recent') list=getRecentEmoji();
+    else list=EMOJI_CATS[cat]||[];
+    grid.innerHTML = list.length
+      ? list.map(em=>`<button class="emoji-btn" onclick="insertEmoji('${em}')">${em}</button>`).join('')
+      : `<div style="grid-column:1/-1;text-align:center;color:var(--text3);font-size:13px;padding:24px 10px">${cat==='recent'?'No recently used emoji yet':'No results'}</div>`;
   }
   renderEmojis(activeCat);
   panel.querySelectorAll('.emoji-cat-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
       panel.querySelectorAll('.emoji-cat-btn').forEach(b=>b.classList.remove('on'));
-      btn.classList.add('on'); activeCat=btn.dataset.cat; renderEmojis(activeCat);
+      btn.classList.add('on'); activeCat=btn.dataset.cat;
+      $('emojiSearch').value='';
+      renderEmojis(activeCat);
     });
   });
-  $('emojiSearch').addEventListener('input', e=>renderEmojis(activeCat, e.target.value));
+  $('emojiSearch').addEventListener('input', e=>renderEmojis(activeCat, e.target.value.trim()));
 }
 function insertEmoji(em){
   const inp=$('msgInput'),pos=inp.selectionStart;
   inp.value=inp.value.slice(0,pos)+em+inp.value.slice(pos);
-  inp.focus(); inp.selectionStart=inp.selectionEnd=pos+em.length; hideEmojiPanel();
+  inp.focus(); inp.selectionStart=inp.selectionEnd=pos+em.length;
+  addRecentEmoji(em);
 }
 function showEmojiPanel(){
   buildEmojiPanel();
@@ -957,6 +1105,14 @@ function tryOpenDirectChat(peerId){
   const existing=S.dialogs.find(d=>d.id===String(peerId));
   if(existing){ openChat(existing.id); $('rp').classList.remove('open'); return; }
   toast(S.lang==='fa'?'برای شروع چت خصوصی، از لیست مخاطبین استفاده کنید':'Open a direct chat with this person from your Contacts list');
+}
+
+/* Tapping the chat header (avatar or name) opens the richest view available:
+   a full profile for 1:1 chats, or the standard chat-info panel for groups/channels/bots. */
+function openChatOrUserInfo(){
+  const chat=S.activeChatObj; if(!chat) return;
+  if(chat.type==='user') openUserProfile(chat.id, chat.name);
+  else openRp('info');
 }
 
 /* ── CHAT INFO ──────────────────────────────────────────── */
@@ -1186,7 +1342,6 @@ function renderAppearance(){
     <div class="color-grid">${themeColors.map(c=>`<div class="color-swatch${S.themeColor===c?' selected':''}" style="background:${c}" onclick="setThemeColor('${c}')"></div>`).join('')}</div>
     <div class="section-hdr">Chat Colors</div>
     <div class="appearance-color-row"><label for="bubbleColorInput">Outgoing messages</label><input id="bubbleColorInput" type="color" value="${S.bubbleColor}" aria-label="Outgoing message color"/></div>
-    <div class="appearance-color-row"><label for="replyColorInput">Reply and accent</label><input id="replyColorInput" type="color" value="${S.replyColor}" aria-label="Reply accent color"/></div>
     <div class="section-hdr">Font Size</div>
     <div style="padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap">
       ${fontSizes.map(f=>`<button onclick="setFontSize('${f.id}')" style="padding:7px 14px;border-radius:20px;border:2px solid ${S.fontSize===f.id?'var(--blue)':'var(--border)'};background:${S.fontSize===f.id?'var(--blue-light)':'transparent'};color:${S.fontSize===f.id?'var(--blue)':'var(--text)'};font-size:${f.px};cursor:pointer;font-family:inherit;transition:all .2s">${f.label}</button>`).join('')}
@@ -1211,7 +1366,6 @@ function renderAppearance(){
       <input type="file" id="wpUpload" accept="image/*" style="display:none" onchange="uploadWallpaper(this)"/>
     </div>`;
   $('bubbleColorInput')?.addEventListener('input', e=>setBubbleColor(e.target.value));
-  $('replyColorInput')?.addEventListener('input', e=>setReplyColor(e.target.value));
   $('darkTog').addEventListener('change', e=>{
     S.dark=e.target.checked;
     if(S.dark) document.documentElement.setAttribute('data-dark','');
@@ -1220,8 +1374,13 @@ function renderAppearance(){
   });
 }
 function setThemeColor(hex){S.themeColor=hex;applyThemeColor(hex);savePrefs();renderAppearance();toast('Theme color changed');}
-function setBubbleColor(hex){if(!/^#[0-9a-f]{6}$/i.test(hex)) return;S.bubbleColor=hex;document.documentElement.style.setProperty('--bg-bubble-out',hex);savePrefs();}
-function setReplyColor(hex){if(!/^#[0-9a-f]{6}$/i.test(hex)) return;S.replyColor=hex;document.documentElement.style.setProperty('--reply-accent',hex);savePrefs();}
+function setBubbleColor(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  S.bubbleColor=hex;
+  document.documentElement.style.setProperty('--bg-bubble-out',hex);
+  applyBubbleContrast(hex);
+  savePrefs();
+}
 function setFontSize(size){S.fontSize=size;applyFontSize(size);savePrefs();renderAppearance();toast('Font size changed');}
 function setWallpaper(wp){S.wallpaper=wp;applyWallpaper(wp);savePrefs();renderAppearance();toast('Wallpaper changed');}
 function uploadWallpaper(input){
@@ -1245,7 +1404,7 @@ function renderLanguage(){
     <div class="info-section">
       ${langs.map(l=>`
         <button class="menu-item" onclick="setLanguage('${l.id}');renderLanguage()">
-          <span class="mi-icon">${S.lang===l.id?IC.mark:'🌐'}</span>
+          <span class="mi-icon">${S.lang===l.id?IC.mark:IC.globe}</span>
           <div class="mi-body"><div class="mi-title">${l.native}</div><div class="mi-sub">${l.label}</div></div>
           ${S.lang===l.id?`<span style="color:var(--blue)">${IC.mark}</span>`:''}
         </button>`).join('')}
@@ -1499,20 +1658,20 @@ function renderNotifications(){
 function renderPremium(){
   $('rpTitle').textContent=t('title_premium');
   const features=[
-    {icon:'📁',name:'Increased File Size',desc:'Upload files up to 4 GB'},
-    {icon:'✨',name:'Animated Emoji',desc:'Send animated emoji in chats'},
-    {icon:'🚫',name:'No Ads',desc:'Completely ad-free experience'},
-    {icon:'🔖',name:'Infinite Bookmarks',desc:'Save unlimited messages'},
-    {icon:'🎙',name:'Voice-to-Text',desc:'Transcribe voice messages'},
-    {icon:'📌',name:'4 Pinned Chats',desc:'Pin up to 4 chats'},
-    {icon:'🎨',name:'Exclusive Themes',desc:'Premium chat themes'},
-    {icon:'⚡',name:'Faster Downloads',desc:'Priority download speeds'},
-    {icon:'🌐',name:'No Restrictions',desc:'Access from anywhere'},
-    {icon:'✏️',name:'Longer Messages',desc:'Up to 16,000 characters'},
+    {icon:IC.file2,name:'Increased File Size',desc:'Upload files up to 4 GB'},
+    {icon:IC.sparkle,name:'Animated Emoji',desc:'Send animated emoji in chats'},
+    {icon:IC.noads,name:'No Ads',desc:'Completely ad-free experience'},
+    {icon:IC.bookmark,name:'Infinite Bookmarks',desc:'Save unlimited messages'},
+    {icon:IC.mic2,name:'Voice-to-Text',desc:'Transcribe voice messages'},
+    {icon:IC.pin2,name:'4 Pinned Chats',desc:'Pin up to 4 chats'},
+    {icon:IC.themes,name:'Exclusive Themes',desc:'Premium chat themes'},
+    {icon:IC.speed,name:'Faster Downloads',desc:'Priority download speeds'},
+    {icon:IC.unlock,name:'No Restrictions',desc:'Access from anywhere'},
+    {icon:IC.textlen,name:'Longer Messages',desc:'Up to 16,000 characters'},
   ];
   $('rpBody').innerHTML=`
     <div class="premium-toggle">
-      <span class="pt-label">★ Zgram Premium</span>
+      <span class="pt-label">${IC.star} Zgram Premium</span>
       <label class="tog"><input type="checkbox" id="premiumTog" ${S.premium?'checked':''}><div class="tog-track" style="background:${S.premium?'rgba(255,255,255,.4)':''}"></div><div class="tog-thumb"></div></label>
     </div>
     <div style="padding:12px 16px;color:var(--text2);font-size:13px;line-height:1.6">
@@ -1522,7 +1681,7 @@ function renderPremium(){
       <div class="premium-feature">
         <div class="premium-feature-icon">${f.icon}</div>
         <div class="premium-feature-info"><div class="pf-name">${f.name}</div><div class="pf-desc">${f.desc}</div></div>
-        <span style="color:var(--green);font-size:18px">✓</span>
+        <span class="premium-check">${IC.mark}</span>
       </div>`).join('')}`;
   $('premiumTog').addEventListener('change', e=>{
     S.premium=e.target.checked;
@@ -1591,6 +1750,9 @@ async function renderSessions(){
         No other active sessions.
       </div>`}
     <div class="section-hdr">Export</div>
+    <div style="padding:0 16px 8px;font-size:12px;color:var(--text3);line-height:1.5">
+      Exports device, location and activity details for every session above — including others, not just this one. Telegram never lets any app read another device's actual login key, so that part can't be included; terminating a session remotely (below) is the real equivalent of "logging it out".
+    </div>
     <div style="padding:0 16px 10px;display:flex;gap:8px">
       <button onclick="copySessionsAsText()" style="flex:1;padding:11px;background:var(--bg2);color:var(--text);border:1.5px solid var(--border);border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">${IC.copy} Copy as Text</button>
       <button onclick="downloadSessionsFile()" style="flex:1;padding:11px;background:var(--bg2);color:var(--text);border:1.5px solid var(--border);border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">${IC.download} Download File</button>
@@ -2005,7 +2167,7 @@ body{
   radial-gradient(circle at 80% 70%, rgba(255,92,168,.1), transparent 40%);
   pointer-events:none;animation:driftBg 14s ease-in-out infinite alternate}
 @keyframes driftBg{from{transform:translate(0,0)}to{transform:translate(2%,-2%)}}
-.hero-logo{font-size:46px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(42,216,255,.6));animation:floaty 3.4s ease-in-out infinite}
+.hero-logo{width:64px;height:64px;margin:0 auto 10px;filter:drop-shadow(0 0 14px rgba(42,216,255,.6));animation:floaty 3.4s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .hero h1{
   font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.5px;margin-bottom:8px;
@@ -2132,7 +2294,7 @@ footer a:hover{text-decoration:underline}
 </head>
 <body>
 <div class="hero">
-  <div class="hero-logo">⚡</div>
+  <div class="hero-logo">${ZGRAM_LOGO}</div>
   <h1>Zgram Backup</h1>
   <div class="sub">Account: ${e2(user.name)} ${user.username?'(@'+e2(user.username)+')':''} · Exported ${exportDate}</div>
   <div class="stats">
@@ -2249,7 +2411,9 @@ function bindEvents(){
     $('rp').classList.remove('open');
     qA('.sb-nav-btn').forEach(b=>{const a=b.dataset.nav==='chats';b.classList.toggle('on',a);b.setAttribute('aria-current',a?'page':'false');});
   });
-  $('chatInfoBtn').addEventListener('click', ()=>openRp('info'));
+  $('chatInfoBtn').addEventListener('click', ()=>openChatOrUserInfo());
+  $('chatHdrAv').addEventListener('click', ()=>openChatOrUserInfo());
+  $('chatHdrInfo').addEventListener('click', ()=>openChatOrUserInfo());
   $('callBtn').addEventListener('click', ()=>toast('Voice calls are not supported in web client'));
   $('videoBtn').addEventListener('click', ()=>toast('Video calls are not supported in web client'));
   $('chatMoreBtn').addEventListener('click', e=>{
@@ -2282,7 +2446,15 @@ function bindEvents(){
       qA('.sb-nav-btn').forEach(b=>{const a=b.dataset.nav==='chats';b.classList.toggle('on',a);b.setAttribute('aria-current',a?'page':'false');});
     }
   });
-  $('searchChatBtn').addEventListener('click', ()=>toast('In-chat search coming soon'));
+  $('searchChatBtn').addEventListener('click', openChatSearch);
+  $('chatSearchClose').addEventListener('click', closeChatSearch);
+  let _searchDebounce=null;
+  $('chatSearchInput').addEventListener('input', e=>{
+    clearTimeout(_searchDebounce);
+    const query=e.target.value.trim();
+    if(!query){ $('chatSearchResults').innerHTML=`<div class="chat-search-empty">${S.lang==='fa'?'برای جستجو در این گفتگو تایپ کنید':'Type to search in this chat'}</div>`; return; }
+    _searchDebounce=setTimeout(()=>runChatSearch(query), 350);
+  });
 }
 
 /* ════════════════════════════════════════════════════════
@@ -2306,7 +2478,7 @@ function buildLogin(){
 <div id="loginWrap">
   <div class="login-card">
     <div class="login-top">
-      <div class="login-logo">⚡</div>
+      <div class="login-logo">${ZGRAM_LOGO}</div>
       <div class="login-title">Zgram</div>
       <div class="login-sub">Real Telegram Client · t.me/zanshin_channel</div>
     </div>
@@ -2420,7 +2592,7 @@ function clearErr(){$('errBox').classList.add('hidden');}
     try{S.user=JSON.parse(savedUser);}catch(_){}
     document.body.innerHTML=`
       <div class="loading-screen">
-        <div class="ls-logo">⚡</div>
+        <div class="ls-logo">${ZGRAM_LOGO}</div>
         <div class="ls-title">Zgram</div>
         <div class="spin2"></div>
         <div class="ls-sub">Loading your account…</div>

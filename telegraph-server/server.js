@@ -221,15 +221,21 @@ app.post('/api/dialogs', async (req, res) => {
     const c = await getClient(req.body.sessionString);
     const d = await c.getDialogs({ limit: req.body.limit || 50 });
     res.json({
-      dialogs: d.map(x => ({
-        id:          x.id?.toString(),
-        name:        x.title || x.name || 'Unknown',
-        type:        x.isChannel ? 'channel' : x.isGroup ? 'group' : x.entity?.bot ? 'bot' : 'user',
-        unreadCount: x.unreadCount || 0,
-        message:     x.message?.message?.slice(0, 100) || '',
-        date:        x.message?.date || 0,
-        pinned:      x.pinned || false,
-      })),
+      dialogs: d.map(x => {
+        const readOutboxMaxId = x.dialog?.readOutboxMaxId ?? 0;
+        const lastOut = x.message?.out || false;
+        return {
+          id:          x.id?.toString(),
+          name:        x.title || x.name || 'Unknown',
+          type:        x.isChannel ? 'channel' : x.isGroup ? 'group' : x.entity?.bot ? 'bot' : 'user',
+          unreadCount: x.unreadCount || 0,
+          message:     x.message?.message?.slice(0, 100) || '',
+          date:        x.message?.date || 0,
+          pinned:      x.pinned || false,
+          lastOut,
+          read:        lastOut ? (x.message?.id || 0) <= readOutboxMaxId : false,
+        };
+      }),
     });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -247,16 +253,30 @@ function mediaMetaFor(x) {
   return { kind: 'other', size: 0 };
 }
 
+async function getReadOutboxMaxId(c, chatId) {
+  try {
+    const inputPeer = await c.getInputEntity(chatId);
+    const result = await c.invoke(new Api.messages.GetPeerDialogs({
+      peers: [new Api.InputDialogPeer({ peer: inputPeer })],
+    }));
+    return result.dialogs?.[0]?.readOutboxMaxId || 0;
+  } catch (_) { return 0; }
+}
+
 app.post('/api/messages', async (req, res) => {
   try {
     const c = await getClient(req.body.sessionString);
-    const m = await c.getMessages(req.body.chatId, { limit: req.body.limit || 50, offsetId: req.body.offsetId || 0 });
+    const [m, readOutboxMaxId] = await Promise.all([
+      c.getMessages(req.body.chatId, { limit: req.body.limit || 50, offsetId: req.body.offsetId || 0 }),
+      getReadOutboxMaxId(c, req.body.chatId),
+    ]);
     res.json({
       messages: m.map(x => ({
         id:           x.id,
         text:         x.message || '',
         date:         x.date,
         out:          x.out || false,
+        read:         x.out ? (x.id <= readOutboxMaxId) : undefined,
         senderName:   x.sender?.firstName || x.sender?.title || x.sender?.username || '',
         senderId:     x.senderId?.toString() || x.sender?.id?.toString() || '',
         replyToMsgId: x.replyTo?.replyToMsgId || null,
@@ -594,6 +614,24 @@ app.post('/api/media/download', async (req, res) => {
     const kind = msg.photo ? 'photo' : (mimeType.startsWith('video/') ? 'video' : (mimeType.startsWith('audio/') ? 'audio' : 'file'));
     const fileName = (doc?.attributes || []).find(a => a.fileName)?.fileName || `file_${msgId}`;
     res.json({ skipped: false, kind, mimeType, fileName, size: buf.length, data: buf.toString('base64') });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/search-messages', async (req, res) => {
+  const { sessionString, chatId, query, limit } = req.body;
+  if (!query?.trim()) return res.status(400).json({ error: 'عبارت جستجو خالی است' });
+  try {
+    const c = await getClient(sessionString);
+    const m = await c.getMessages(chatId, { search: query.trim(), limit: limit || 30 });
+    res.json({
+      results: m.map(x => ({
+        id:         x.id,
+        text:       x.message || '',
+        date:       x.date,
+        out:        x.out || false,
+        senderName: x.sender?.firstName || x.sender?.title || x.sender?.username || '',
+      })),
+    });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
